@@ -32,6 +32,18 @@ export default defineConfig(() => {
       {
         name: 'sync-github-pages-docs',
         apply: 'build',
+        transformIndexHtml(html: string): string {
+          const withoutRootRedirect = html.replace(
+            /\s*<script data-gh-root-redirect>[\s\S]*?<\/script>/g,
+            '',
+          );
+          const trailingSlashGuard =
+            '<script>(function(){if(location.hostname.endsWith("github.io")&&!location.pathname.endsWith("/")&&!location.pathname.endsWith(".html")){location.replace(location.pathname+"/"+location.search+location.hash);}})();</script>';
+          return withoutRootRedirect.replace(
+            '</head>',
+            `    ${trailingSlashGuard}\n  </head>`,
+          );
+        },
         closeBundle(error?: Error): void {
           if (error) {
             return;
@@ -44,10 +56,27 @@ export default defineConfig(() => {
           fs.rmSync(docsDir, {recursive: true, force: true});
           fs.cpSync(distDir, docsDir, {recursive: true, force: true});
           fs.writeFileSync(path.join(docsDir, '.nojekyll'), '');
-          const builtIndex = path.join(docsDir, 'index.html');
-          if (fs.existsSync(builtIndex)) {
-            fs.copyFileSync(builtIndex, path.join(docsDir, '404.html'));
-          }
+          const fallback404 = `<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>توزيع الجدول المدرسي</title>
+    <script>
+      (function () {
+        var p = location.pathname;
+        var target = p.indexOf('/tawzee-aljadwal-almadrasi/docs') === 0
+          ? '/tawzee-aljadwal-almadrasi/docs/'
+          : p.indexOf('/tawzee-aljadwal-almadrasi') === 0
+            ? '/tawzee-aljadwal-almadrasi/'
+            : './';
+        location.replace(target);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
+`;
+          fs.writeFileSync(path.join(docsDir, '404.html'), fallback404);
         },
       },
     ],

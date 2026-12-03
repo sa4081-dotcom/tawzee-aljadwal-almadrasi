@@ -15,7 +15,20 @@
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script data-gh-root-redirect>
+      (function () {
+        if (
+          location.hostname.endsWith('github.io') &&
+          location.pathname.indexOf('/docs') === -1
+        ) {
+          var base = location.pathname.endsWith('/')
+            ? location.pathname
+            : location.pathname + '/';
+          location.replace(base + 'docs/' + location.search + location.hash);
+        }
+      })();
+    </script>
+    <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
 
