@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
@@ -24,6 +25,28 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+      // Mirrors the production build into /docs for GitHub Pages (Branch: main, Folder: /docs)
+      {
+        name: 'sync-github-pages-docs',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const docsDir = path.resolve(__dirname, 'docs');
+          if (!fs.existsSync(distDir)) {
+            return;
+          }
+          fs.rmSync(docsDir, {recursive: true, force: true});
+          fs.cpSync(distDir, docsDir, {recursive: true, force: true});
+          fs.writeFileSync(path.join(docsDir, '.nojekyll'), '');
+          const builtIndex = path.join(docsDir, 'index.html');
+          if (fs.existsSync(builtIndex)) {
+            fs.copyFileSync(builtIndex, path.join(docsDir, '404.html'));
           }
         },
       },
