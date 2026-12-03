@@ -40,8 +40,8 @@ export default defineConfig(() => {
           const trailingSlashGuard =
             '<script>(function(){if(location.hostname.endsWith("github.io")&&!location.pathname.endsWith("/")&&!location.pathname.endsWith(".html")){location.replace(location.pathname+"/"+location.search+location.hash);}})();</script>';
           return withoutRootRedirect.replace(
-            '</head>',
-            `    ${trailingSlashGuard}\n  </head>`,
+            '<base href="./" />',
+            `${trailingSlashGuard}\n    <base href="./" />`,
           );
         },
         closeBundle(error?: Error): void {
@@ -62,15 +62,7 @@ export default defineConfig(() => {
     <meta charset="UTF-8" />
     <title>توزيع الجدول المدرسي</title>
     <script>
-      (function () {
-        var p = location.pathname;
-        var target = p.indexOf('/tawzee-aljadwal-almadrasi/docs') === 0
-          ? '/tawzee-aljadwal-almadrasi/docs/'
-          : p.indexOf('/tawzee-aljadwal-almadrasi') === 0
-            ? '/tawzee-aljadwal-almadrasi/'
-            : './';
-        location.replace(target);
-      })();
+      location.replace('./');
     </script>
   </head>
   <body></body>
