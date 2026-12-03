@@ -29,6 +29,12 @@ import {
   setSavedPrincipalName,
   setSavedSchoolName,
 } from '../services/pdfExport';
+import {
+  isUsingInMemoryFallback,
+  safeGetItem,
+  safeSetItem,
+  subscribeStorageModeChange,
+} from '../services/safeStorage';
 
 const STORAGE_KEY = 'school_timetable_app_v1';
 const PRE_RESTORE_SNAPSHOT_KEY = 'school_timetable_pre_restore_snapshot_v1';
@@ -54,6 +60,7 @@ interface SchoolContextValue {
   lastWarnings: string[];
   lastError: string | null;
   activeScheduleId: string | null;
+  isInMemoryMode: boolean;
 
   addClass: (data: Omit<SchoolClass, 'id'>) => void;
   updateClass: (updated: SchoolClass) => void;
@@ -103,7 +110,7 @@ function createId(): string {
 function loadInitialState(): PersistedState {
   let raw: string | null = null;
   try {
-    raw = localStorage.getItem(STORAGE_KEY);
+    raw = safeGetItem(STORAGE_KEY);
     if (!raw) {
       return {
         classes: [],
@@ -157,7 +164,7 @@ function loadInitialState(): PersistedState {
   } catch {
     try {
       if (raw && raw.trim().length > 0) {
-        localStorage.setItem('school_timetable_corrupt_raw_backup_v1', raw);
+        safeSetItem('school_timetable_corrupt_raw_backup_v1', raw);
       }
     } catch {
       // تجاهل أخطاء التخزين
@@ -189,11 +196,21 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
   });
   const [lastWarnings, setLastWarnings] = useState<string[]>([]);
   const [lastError, setLastError] = useState<string | null>(null);
+  const [isInMemoryMode, setIsInMemoryMode] = useState<boolean>(() =>
+    isUsingInMemoryFallback()
+  );
+
+  useEffect(() => {
+    setIsInMemoryMode(isUsingInMemoryFallback());
+    return subscribeStorageModeChange(() => {
+      setIsInMemoryMode(isUsingInMemoryFallback());
+    });
+  }, []);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      localStorage.setItem(SCHEMA_VERSION_KEY, String(BACKUP_SCHEMA_VERSION));
+      safeSetItem(STORAGE_KEY, JSON.stringify(state));
+      safeSetItem(SCHEMA_VERSION_KEY, String(BACKUP_SCHEMA_VERSION));
     } catch {
       // تجاهل أخطاء مساحة التخزين إن وجدت
     }
@@ -483,7 +500,7 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
         state.teachers.length > 0 ||
         state.savedSchedules.length > 0
       ) {
-        localStorage.setItem(PRE_RESTORE_SNAPSHOT_KEY, exportBackupJson());
+        safeSetItem(PRE_RESTORE_SNAPSHOT_KEY, exportBackupJson());
       }
     } catch {
       // المتابعة حتى لو تعذر حفظ نسخة الأمان المسبقة
@@ -504,8 +521,8 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
     };
 
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-      localStorage.setItem(SCHEMA_VERSION_KEY, String(BACKUP_SCHEMA_VERSION));
+      safeSetItem(STORAGE_KEY, JSON.stringify(nextState));
+      safeSetItem(SCHEMA_VERSION_KEY, String(BACKUP_SCHEMA_VERSION));
     } catch {
       // تجاهل أخطاء مساحة التخزين إن وجدت
     }
@@ -533,6 +550,7 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
         lastWarnings,
         lastError,
         activeScheduleId,
+        isInMemoryMode,
         addClass,
         updateClass,
         deleteClass,

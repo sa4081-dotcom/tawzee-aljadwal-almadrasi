@@ -11,7 +11,7 @@ import '../services/backup_service.dart';
 import '../services/scheduler.dart';
 
 /// مزود الحالة الرئيسي للتطبيق باستخدام Provider + Hive
-/// لا يحتوي على أي بيانات تجريبية؛ يبدأ فارغاً تماماً ويقرأ من التخزين المحلي
+/// مع حماية كاملة (try/catch) وبديل تخزين مؤقت في الذاكرة (In-Memory) عند حظر التخزين في الوضع الخفي
 class SchoolProvider extends ChangeNotifier {
   static const String _classesBoxName = 'classes_box';
   static const String _subjectsBoxName = 'subjects_box';
@@ -19,11 +19,21 @@ class SchoolProvider extends ChangeNotifier {
   static const String _schedulesBoxName = 'schedules_box';
   static const String _settingsBoxName = 'settings_box';
 
-  late Box<SchoolClass> _classesBox;
-  late Box<Subject> _subjectsBox;
-  late Box<Teacher> _teachersBox;
-  late Box<SavedSchedule> _schedulesBox;
-  late Box<String> _settingsBox;
+  Box<SchoolClass>? _classesBox;
+  Box<Subject>? _subjectsBox;
+  Box<Teacher>? _teachersBox;
+  Box<SavedSchedule>? _schedulesBox;
+  Box<String>? _settingsBox;
+
+  // نسخة في الذاكرة تعمل تلقائياً كبديل آمن عند حظر Hive / IndexedDB
+  final Map<String, SchoolClass> _memClasses = {};
+  final Map<String, Subject> _memSubjects = {};
+  final Map<String, Teacher> _memTeachers = {};
+  final Map<String, SavedSchedule> _memSchedules = {};
+  final Map<String, String> _memSettings = {};
+
+  bool _isInMemoryMode = false;
+  bool get isInMemoryMode => _isInMemoryMode;
 
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
@@ -40,11 +50,11 @@ class SchoolProvider extends ChangeNotifier {
   String? _activeScheduleId;
   String? get activeScheduleId => _activeScheduleId;
 
-  List<SchoolClass> get classes => _classesBox.values.toList();
-  List<Subject> get subjects => _subjectsBox.values.toList();
-  List<Teacher> get teachers => _teachersBox.values.toList();
+  List<SchoolClass> get classes => _memClasses.values.toList();
+  List<Subject> get subjects => _memSubjects.values.toList();
+  List<Teacher> get teachers => _memTeachers.values.toList();
   List<SavedSchedule> get savedSchedules {
-    final list = _schedulesBox.values.toList();
+    final list = _memSchedules.values.toList();
     list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return list;
   }
@@ -57,30 +67,73 @@ class SchoolProvider extends ChangeNotifier {
     }
   }
 
-  /// تهيئة صناديق Hive وفتحها مع ترحيل تلقائي آمن للبيانات القديمة دون حذف أي سجل
-  Future<void> init() async {
+  /// تهيئة صناديق Hive وفتحها بأمان مع ترحيل تلقائي آمن للبيانات القديمة دون حذف أي سجل
+  /// وفي حال حظر التخزين يتم التحويل مباشرة إلى التخزين المؤقت في الذاكرة In-Memory
+  Future<void> init({bool hiveAvailable = true}) async {
     if (_isInitialized) return;
-    _classesBox = await Hive.openBox<SchoolClass>(_classesBoxName);
-    _subjectsBox = await Hive.openBox<Subject>(_subjectsBoxName);
-    _teachersBox = await Hive.openBox<Teacher>(_teachersBoxName);
-    _schedulesBox = await Hive.openBox<SavedSchedule>(_schedulesBoxName);
-    _settingsBox = await Hive.openBox<String>(_settingsBoxName);
 
-    // ترحيل أي سجل معلم قديم (subjectIds + classIds) إلى الشكل الحديث تلقائياً في مكانه
-    final teacherEntries = _teachersBox.toMap();
-    for (final entry in teacherEntries.entries) {
-      if (entry.value.migratedFromLegacy) {
-        await _teachersBox.put(
-          entry.key,
-          entry.value.copyWith(migratedFromLegacy: false),
-        );
-      }
+    if (!hiveAvailable) {
+      _isInMemoryMode = true;
+      _isInitialized = true;
+      notifyListeners();
+      return;
     }
 
-    await _settingsBox.put(
-      'schema_version',
-      BackupService.currentSchemaVersion.toString(),
-    );
+    try {
+      _classesBox = await Hive.openBox<SchoolClass>(_classesBoxName)
+          .timeout(const Duration(seconds: 4));
+      _subjectsBox = await Hive.openBox<Subject>(_subjectsBoxName)
+          .timeout(const Duration(seconds: 4));
+      _teachersBox = await Hive.openBox<Teacher>(_teachersBoxName)
+          .timeout(const Duration(seconds: 4));
+      _schedulesBox = await Hive.openBox<SavedSchedule>(_schedulesBoxName)
+          .timeout(const Duration(seconds: 4));
+      _settingsBox = await Hive.openBox<String>(_settingsBoxName)
+          .timeout(const Duration(seconds: 4));
+
+      // تحميل البيانات الموجودة في الذاكرة أولاً للحفاظ التام عليها
+      _classesBox!.toMap().forEach((k, v) {
+        _memClasses[k.toString()] = v;
+      });
+      _subjectsBox!.toMap().forEach((k, v) {
+        _memSubjects[k.toString()] = v;
+      });
+      _teachersBox!.toMap().forEach((k, v) {
+        _memTeachers[k.toString()] = v;
+      });
+      _schedulesBox!.toMap().forEach((k, v) {
+        _memSchedules[k.toString()] = v;
+      });
+      _settingsBox!.toMap().forEach((k, v) {
+        _memSettings[k.toString()] = v;
+      });
+
+      // ترحيل أي سجل معلم قديم (subjectIds + classIds) إلى الشكل الحديث تلقائياً في مكانه
+      final teacherEntries = Map<dynamic, Teacher>.from(_teachersBox!.toMap());
+      for (final entry in teacherEntries.entries) {
+        if (entry.value.migratedFromLegacy) {
+          final updatedTeacher = entry.value.copyWith(migratedFromLegacy: false);
+          _memTeachers[entry.key.toString()] = updatedTeacher;
+          try {
+            await _teachersBox!.put(entry.key, updatedTeacher);
+          } catch (_) {
+            _isInMemoryMode = true;
+          }
+        }
+      }
+
+      await _putSetting(
+        'schema_version',
+        BackupService.currentSchemaVersion.toString(),
+      );
+    } catch (_) {
+      _isInMemoryMode = true;
+      _classesBox = null;
+      _subjectsBox = null;
+      _teachersBox = null;
+      _schedulesBox = null;
+      _settingsBox = null;
+    }
 
     // إذا كان هناك جدول منشور مسبقاً، عرضه كجدول نشط مبدئي
     final pub = publishedSchedule;
@@ -95,6 +148,96 @@ class SchoolProvider extends ChangeNotifier {
 
     _isInitialized = true;
     notifyListeners();
+  }
+
+  Future<void> _putClass(SchoolClass cls) async {
+    _memClasses[cls.id] = cls;
+    if (_isInMemoryMode || _classesBox == null) return;
+    try {
+      await _classesBox!.put(cls.id, cls);
+    } catch (_) {
+      _isInMemoryMode = true;
+    }
+  }
+
+  Future<void> _deleteClassKey(String id) async {
+    _memClasses.remove(id);
+    if (_isInMemoryMode || _classesBox == null) return;
+    try {
+      await _classesBox!.delete(id);
+    } catch (_) {
+      _isInMemoryMode = true;
+    }
+  }
+
+  Future<void> _putSubject(Subject subj) async {
+    _memSubjects[subj.id] = subj;
+    if (_isInMemoryMode || _subjectsBox == null) return;
+    try {
+      await _subjectsBox!.put(subj.id, subj);
+    } catch (_) {
+      _isInMemoryMode = true;
+    }
+  }
+
+  Future<void> _deleteSubjectKey(String id) async {
+    _memSubjects.remove(id);
+    if (_isInMemoryMode || _subjectsBox == null) return;
+    try {
+      await _subjectsBox!.delete(id);
+    } catch (_) {
+      _isInMemoryMode = true;
+    }
+  }
+
+  Future<void> _putTeacher(Teacher teacher) async {
+    _memTeachers[teacher.id] = teacher;
+    if (_isInMemoryMode || _teachersBox == null) return;
+    try {
+      await _teachersBox!.put(teacher.id, teacher);
+    } catch (_) {
+      _isInMemoryMode = true;
+    }
+  }
+
+  Future<void> _deleteTeacherKey(String id) async {
+    _memTeachers.remove(id);
+    if (_isInMemoryMode || _teachersBox == null) return;
+    try {
+      await _teachersBox!.delete(id);
+    } catch (_) {
+      _isInMemoryMode = true;
+    }
+  }
+
+  Future<void> _putSchedule(SavedSchedule saved) async {
+    _memSchedules[saved.id] = saved;
+    if (_isInMemoryMode || _schedulesBox == null) return;
+    try {
+      await _schedulesBox!.put(saved.id, saved);
+    } catch (_) {
+      _isInMemoryMode = true;
+    }
+  }
+
+  Future<void> _deleteScheduleKey(String id) async {
+    _memSchedules.remove(id);
+    if (_isInMemoryMode || _schedulesBox == null) return;
+    try {
+      await _schedulesBox!.delete(id);
+    } catch (_) {
+      _isInMemoryMode = true;
+    }
+  }
+
+  Future<void> _putSetting(String key, String value) async {
+    _memSettings[key] = value;
+    if (_isInMemoryMode || _settingsBox == null) return;
+    try {
+      await _settingsBox!.put(key, value);
+    } catch (_) {
+      _isInMemoryMode = true;
+    }
   }
 
   String _generateId() =>
@@ -113,27 +256,24 @@ class SchoolProvider extends ChangeNotifier {
       stage: stage.trim(),
       periodsPerDay: periodsPerDay,
     );
-    await _classesBox.put(cls.id, cls);
+    await _putClass(cls);
     notifyListeners();
   }
 
   Future<void> updateClass(SchoolClass updated) async {
-    await _classesBox.put(updated.id, updated);
+    await _putClass(updated);
     notifyListeners();
   }
 
   Future<void> deleteClass(String classId) async {
-    await _classesBox.delete(classId);
+    await _deleteClassKey(classId);
 
     // تنظيف ارتباطات الفصل من المواد
     for (final subj in subjects) {
       if (subj.periodsPerClass.containsKey(classId)) {
         final nextMap = Map<String, int>.from(subj.periodsPerClass)
           ..remove(classId);
-        await _subjectsBox.put(
-          subj.id,
-          subj.copyWith(periodsPerClass: nextMap),
-        );
+        await _putSubject(subj.copyWith(periodsPerClass: nextMap));
       }
     }
 
@@ -147,10 +287,7 @@ class SchoolProvider extends ChangeNotifier {
                   classIds: List<String>.from(a.classIds)..remove(classId),
                 ))
             .toList();
-        await _teachersBox.put(
-          teacher.id,
-          teacher.copyWith(assignments: nextAssignments),
-        );
+        await _putTeacher(teacher.copyWith(assignments: nextAssignments));
       }
     }
 
@@ -177,17 +314,17 @@ class SchoolProvider extends ChangeNotifier {
       colorValue: colorValue,
       periodsPerClass: periodsPerClass,
     );
-    await _subjectsBox.put(subj.id, subj);
+    await _putSubject(subj);
     notifyListeners();
   }
 
   Future<void> updateSubject(Subject updated) async {
-    await _subjectsBox.put(updated.id, updated);
+    await _putSubject(updated);
     notifyListeners();
   }
 
   Future<void> deleteSubject(String subjectId) async {
-    await _subjectsBox.delete(subjectId);
+    await _deleteSubjectKey(subjectId);
 
     // إزالة التكليفات المرتبطة بهذه المادة من المعلمين
     for (final teacher in teachers) {
@@ -197,10 +334,7 @@ class SchoolProvider extends ChangeNotifier {
         final nextAssignments = teacher.assignments
             .where((a) => a.subjectId != subjectId)
             .toList();
-        await _teachersBox.put(
-          teacher.id,
-          teacher.copyWith(assignments: nextAssignments),
-        );
+        await _putTeacher(teacher.copyWith(assignments: nextAssignments));
       }
     }
 
@@ -226,17 +360,17 @@ class SchoolProvider extends ChangeNotifier {
       specialty: specialty.trim(),
       assignments: assignments,
     );
-    await _teachersBox.put(teacher.id, teacher);
+    await _putTeacher(teacher);
     notifyListeners();
   }
 
   Future<void> updateTeacher(Teacher updated) async {
-    await _teachersBox.put(updated.id, updated);
+    await _putTeacher(updated);
     notifyListeners();
   }
 
   Future<void> deleteTeacher(String teacherId) async {
-    await _teachersBox.delete(teacherId);
+    await _deleteTeacherKey(teacherId);
     final nextPins =
         pinnedSlots.where((p) => p.teacherId != teacherId).toList();
     if (nextPins.length != pinnedSlots.length) {
@@ -258,10 +392,7 @@ class SchoolProvider extends ChangeNotifier {
       next.add(dayKey);
       next.removeWhere((s) => s.startsWith('$dayIndex-'));
     }
-    await _teachersBox.put(
-      teacher.id,
-      teacher.copyWith(blockedSlots: next.toList()),
-    );
+    await _putTeacher(teacher.copyWith(blockedSlots: next.toList()));
     notifyListeners();
   }
 
@@ -279,7 +410,6 @@ class SchoolProvider extends ChangeNotifier {
     final slotKey = '$dayIndex-$periodIndex';
 
     if (next.contains(dayKey)) {
-      // إذا كان اليوم محجوباً بالكامل وفك حصة واحدة: حوّل الحجب إلى باقي الحصص فقط
       next.remove(dayKey);
       for (int p = 0; p < dayPeriodCount; p++) {
         if (p != periodIndex) {
@@ -292,27 +422,21 @@ class SchoolProvider extends ChangeNotifier {
       next.add(slotKey);
     }
 
-    await _teachersBox.put(
-      teacher.id,
-      teacher.copyWith(blockedSlots: next.toList()),
-    );
+    await _putTeacher(teacher.copyWith(blockedSlots: next.toList()));
     notifyListeners();
   }
 
   Future<void> clearTeacherBlocks(String teacherId) async {
     final teacher = findTeacher(teacherId);
     if (teacher == null) return;
-    await _teachersBox.put(
-      teacher.id,
-      teacher.copyWith(blockedSlots: const []),
-    );
+    await _putTeacher(teacher.copyWith(blockedSlots: const []));
     notifyListeners();
   }
 
   // ======================== التثبيت اليدوي وخيار السابعة ========================
 
   List<PinnedSlot> get pinnedSlots {
-    final raw = _settingsBox.get('pinned_slots_v1');
+    final raw = _memSettings['pinned_slots_v1'];
     if (raw == null || raw.trim().isEmpty) return const [];
     try {
       final decoded = jsonDecode(raw);
@@ -332,7 +456,7 @@ class SchoolProvider extends ChangeNotifier {
 
   Future<void> _savePinnedSlots(List<PinnedSlot> pins) async {
     final encoded = jsonEncode(pins.map((p) => p.toJson()).toList());
-    await _settingsBox.put('pinned_slots_v1', encoded);
+    await _putSetting('pinned_slots_v1', encoded);
   }
 
   bool isPinnedSlot(String classId, int dayIndex, int periodIndex) {
@@ -369,10 +493,10 @@ class SchoolProvider extends ChangeNotifier {
   }
 
   bool get allowMathInPeriod7 =>
-      _settingsBox.get('allow_math_period7_v1') == 'true';
+      _memSettings['allow_math_period7_v1'] == 'true';
 
   Future<void> setAllowMathInPeriod7(bool allow) async {
-    await _settingsBox.put('allow_math_period7_v1', allow ? 'true' : 'false');
+    await _putSetting('allow_math_period7_v1', allow ? 'true' : 'false');
     notifyListeners();
   }
 
@@ -406,10 +530,9 @@ class SchoolProvider extends ChangeNotifier {
     String? customTitle,
   }) async {
     if (publish) {
-      // إلغاء حالة النشر عن أي جدول سابق بحيث يكون هناك جدول منشور واحد
       for (final s in savedSchedules) {
         if (s.isPublished) {
-          await _schedulesBox.put(s.id, s.copyWith(isPublished: false));
+          await _putSchedule(s.copyWith(isPublished: false));
         }
       }
     }
@@ -430,7 +553,7 @@ class SchoolProvider extends ChangeNotifier {
       entries: List<ScheduleEntry>.from(_currentEntries),
     );
 
-    await _schedulesBox.put(saved.id, saved);
+    await _putSchedule(saved);
     _activeScheduleId = saved.id;
     notifyListeners();
     return saved;
@@ -445,43 +568,42 @@ class SchoolProvider extends ChangeNotifier {
   }
 
   Future<void> deleteSavedSchedule(String id) async {
-    await _schedulesBox.delete(id);
+    await _deleteScheduleKey(id);
     if (_activeScheduleId == id) {
       _activeScheduleId = null;
     }
     notifyListeners();
   }
 
-  // اسم المدرسة وإدارة التعليم وقائد المدرسة وحصص النشاط (في settings_box بدون المساس بأي بيانات أخرى)
-  String get schoolName => _settingsBox.get('school_name') ?? '';
+  String get schoolName => _memSettings['school_name'] ?? '';
 
   Future<void> setSchoolName(String name) async {
-    await _settingsBox.put('school_name', name.trim());
+    await _putSetting('school_name', name.trim());
     notifyListeners();
   }
 
-  String get educationDept => _settingsBox.get('education_dept') ?? '';
+  String get educationDept => _memSettings['education_dept'] ?? '';
 
   Future<void> setEducationDept(String dept) async {
-    await _settingsBox.put('education_dept', dept.trim());
+    await _putSetting('education_dept', dept.trim());
     notifyListeners();
   }
 
-  String get principalName => _settingsBox.get('principal_name') ?? '';
+  String get principalName => _memSettings['principal_name'] ?? '';
 
   Future<void> setPrincipalName(String name) async {
-    await _settingsBox.put('principal_name', name.trim());
+    await _putSetting('principal_name', name.trim());
     notifyListeners();
   }
 
   Set<String> get activitySlots {
-    final raw = _settingsBox.get('activity_slots') ?? '';
+    final raw = _memSettings['activity_slots'] ?? '';
     if (raw.trim().isEmpty) return <String>{};
     return raw.split('|').where((s) => s.isNotEmpty).toSet();
   }
 
   Future<void> _saveActivitySlots(Set<String> slots) async {
-    await _settingsBox.put('activity_slots', slots.join('|'));
+    await _putSetting('activity_slots', slots.join('|'));
     notifyListeners();
   }
 
@@ -561,35 +683,41 @@ class SchoolProvider extends ChangeNotifier {
       }
     }
 
-    await _classesBox.clear();
+    _memClasses.clear();
+    _memSubjects.clear();
+    _memTeachers.clear();
+    _memSchedules.clear();
+
+    if (!_isInMemoryMode) {
+      try {
+        await _classesBox?.clear();
+        await _subjectsBox?.clear();
+        await _teachersBox?.clear();
+        await _schedulesBox?.clear();
+      } catch (_) {
+        _isInMemoryMode = true;
+      }
+    }
+
     for (final cls in backup.classes) {
-      await _classesBox.put(cls.id, cls);
+      await _putClass(cls);
     }
-
-    await _subjectsBox.clear();
     for (final subj in backup.subjects) {
-      await _subjectsBox.put(subj.id, subj);
+      await _putSubject(subj);
     }
-
-    await _teachersBox.clear();
     for (final teacher in backup.teachers) {
-      await _teachersBox.put(teacher.id, teacher);
+      await _putTeacher(teacher);
     }
-
-    await _schedulesBox.clear();
     for (final sch in backup.savedSchedules) {
-      await _schedulesBox.put(sch.id, sch);
+      await _putSchedule(sch);
     }
 
-    await _settingsBox.put('school_name', backup.schoolName.trim());
-    await _settingsBox.put('education_dept', backup.educationDept.trim());
-    await _settingsBox.put('principal_name', backup.principalName.trim());
-    await _settingsBox.put(
-      'activity_slots',
-      backup.activitySlots.join('|'),
-    );
+    await _putSetting('school_name', backup.schoolName.trim());
+    await _putSetting('education_dept', backup.educationDept.trim());
+    await _putSetting('principal_name', backup.principalName.trim());
+    await _putSetting('activity_slots', backup.activitySlots.join('|'));
     await _savePinnedSlots(backup.pinnedSlots);
-    await _settingsBox.put(
+    await _putSetting(
       'allow_math_period7_v1',
       backup.allowMathInPeriod7 ? 'true' : 'false',
     );
@@ -613,7 +741,7 @@ class SchoolProvider extends ChangeNotifier {
   }
 
   // دوال مساعدة للبحث بالمعرف
-  SchoolClass? findClass(String id) => _classesBox.get(id);
-  Subject? findSubject(String id) => _subjectsBox.get(id);
-  Teacher? findTeacher(String id) => _teachersBox.get(id);
+  SchoolClass? findClass(String id) => _memClasses[id];
+  Subject? findSubject(String id) => _memSubjects[id];
+  Teacher? findTeacher(String id) => _memTeachers[id];
 }

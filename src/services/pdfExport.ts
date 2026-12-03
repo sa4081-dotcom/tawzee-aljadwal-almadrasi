@@ -8,6 +8,7 @@ import {
   WEEK_DAYS,
   getClassWeeklyTotal,
 } from '../types/school';
+import { safeGetItem, safeSetItem } from './safeStorage';
 
 const SCHOOL_NAME_STORAGE_KEY = 'school_timetable_school_name_v1';
 const EDUCATION_DEPT_STORAGE_KEY = 'school_timetable_education_dept_v1';
@@ -19,56 +20,32 @@ const PAGE_PX_WIDTH = 1160;
 const PAGE_PX_HEIGHT = 812;
 
 export function getSavedSchoolName(): string {
-  try {
-    return localStorage.getItem(SCHOOL_NAME_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
+  return safeGetItem(SCHOOL_NAME_STORAGE_KEY) ?? '';
 }
 
 export function setSavedSchoolName(name: string): void {
-  try {
-    localStorage.setItem(SCHOOL_NAME_STORAGE_KEY, name.trim());
-  } catch {
-    // تجاهل أخطاء التخزين
-  }
+  safeSetItem(SCHOOL_NAME_STORAGE_KEY, name.trim());
 }
 
 export function getSavedEducationDept(): string {
-  try {
-    return localStorage.getItem(EDUCATION_DEPT_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
+  return safeGetItem(EDUCATION_DEPT_STORAGE_KEY) ?? '';
 }
 
 export function setSavedEducationDept(dept: string): void {
-  try {
-    localStorage.setItem(EDUCATION_DEPT_STORAGE_KEY, dept.trim());
-  } catch {
-    // تجاهل أخطاء التخزين
-  }
+  safeSetItem(EDUCATION_DEPT_STORAGE_KEY, dept.trim());
 }
 
 export function getSavedPrincipalName(): string {
-  try {
-    return localStorage.getItem(PRINCIPAL_NAME_STORAGE_KEY) ?? '';
-  } catch {
-    return '';
-  }
+  return safeGetItem(PRINCIPAL_NAME_STORAGE_KEY) ?? '';
 }
 
 export function setSavedPrincipalName(name: string): void {
-  try {
-    localStorage.setItem(PRINCIPAL_NAME_STORAGE_KEY, name.trim());
-  } catch {
-    // تجاهل أخطاء التخزين
-  }
+  safeSetItem(PRINCIPAL_NAME_STORAGE_KEY, name.trim());
 }
 
 export function getSavedActivitySlots(): string[] {
   try {
-    const raw = localStorage.getItem(ACTIVITY_SLOTS_STORAGE_KEY);
+    const raw = safeGetItem(ACTIVITY_SLOTS_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
@@ -79,9 +56,9 @@ export function getSavedActivitySlots(): string[] {
 
 export function setSavedActivitySlots(slots: string[]): void {
   try {
-    localStorage.setItem(ACTIVITY_SLOTS_STORAGE_KEY, JSON.stringify(slots));
+    safeSetItem(ACTIVITY_SLOTS_STORAGE_KEY, JSON.stringify(slots));
   } catch {
-    // تجاهل أخطاء التخزين
+    // تجاهل أخطاء التسلسل
   }
 }
 

@@ -13,19 +13,29 @@ import 'screens/home_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // تهيئة Hive للتخزين المحلي بدون إنترنت
-  await Hive.initFlutter();
+  bool hiveReady = false;
+  try {
+    // تهيئة Hive للتخزين المحلي مع مهلة ومنع تعليق التطبيق في الوضع الخفي أو سفاري
+    await Hive.initFlutter().timeout(const Duration(seconds: 4));
 
-  // تسجيل المحولات اليدوية لجميع النماذج
-  Hive.registerAdapter(SchoolClassAdapter());
-  Hive.registerAdapter(SubjectAdapter());
-  Hive.registerAdapter(TeacherAssignmentAdapter());
-  Hive.registerAdapter(TeacherAdapter());
-  Hive.registerAdapter(ScheduleEntryAdapter());
-  Hive.registerAdapter(SavedScheduleAdapter());
+    // تسجيل المحولات اليدوية لجميع النماذج
+    Hive.registerAdapter(SchoolClassAdapter());
+    Hive.registerAdapter(SubjectAdapter());
+    Hive.registerAdapter(TeacherAssignmentAdapter());
+    Hive.registerAdapter(TeacherAdapter());
+    Hive.registerAdapter(ScheduleEntryAdapter());
+    Hive.registerAdapter(SavedScheduleAdapter());
+    hiveReady = true;
+  } catch (_) {
+    hiveReady = false;
+  }
 
   final schoolProvider = SchoolProvider();
-  await schoolProvider.init();
+  try {
+    await schoolProvider.init(hiveAvailable: hiveReady);
+  } catch (_) {
+    // المتابعة بوضع الذاكرة المؤقتة حتى لا تظهر شاشة بيضاء أبداً
+  }
 
   runApp(
     ChangeNotifierProvider<SchoolProvider>.value(
