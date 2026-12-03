@@ -33,13 +33,9 @@ export default defineConfig(() => {
         name: 'sync-github-pages-docs',
         apply: 'build',
         transformIndexHtml(html: string): string {
-          const withoutRootRedirect = html.replace(
-            /\s*<script data-gh-root-redirect>[\s\S]*?<\/script>/g,
-            '',
-          );
           const trailingSlashGuard =
             '<script>(function(){if(location.hostname.endsWith("github.io")&&!location.pathname.endsWith("/")&&!location.pathname.endsWith(".html")){location.replace(location.pathname+"/"+location.search+location.hash);}})();</script>';
-          return withoutRootRedirect.replace(
+          return html.replace(
             '<base href="./" />',
             `${trailingSlashGuard}\n    <base href="./" />`,
           );
