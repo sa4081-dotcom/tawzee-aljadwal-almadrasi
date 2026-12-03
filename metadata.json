@@ -1,0 +1,6 @@
+{
+  "name": "توزيع الجدول المدرسي",
+  "description": "تطبيق توزيع الجدول المدرسي الذكي - إدارة الفصول والمواد والمعلمين وبناء الجداول بدون تعارضات مع مشروع Flutter متكامل",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
