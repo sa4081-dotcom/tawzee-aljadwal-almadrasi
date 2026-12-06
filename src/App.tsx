@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   BookOpen,
   CalendarDays,
-  Code2,
   DoorOpen,
   GraduationCap,
   Grid2x2,
@@ -15,7 +14,6 @@ import {
 import { SchoolProvider, useSchool } from './context/SchoolContext';
 import { AuthView } from './components/AuthView';
 import { ClassesView } from './components/ClassesView';
-import { FlutterCodeView } from './components/FlutterCodeView';
 import { GeneralTeachersScheduleView } from './components/GeneralTeachersScheduleView';
 import { AppTab, HomeView } from './components/HomeView';
 import { ManualPinView } from './components/ManualPinView';
@@ -89,6 +87,8 @@ function AppShell() {
     generateSchedule,
     isInMemoryMode,
     isOnline,
+    syncIssue,
+    retryCloudSync,
   } = useSchool();
 
   if (authLoading) {
@@ -131,17 +131,32 @@ function AppShell() {
     }
   };
 
-  const navItems: { id: AppTab; label: string; icon: typeof LayoutDashboard }[] =
-    [
-      { id: 'home', label: 'الرئيسية', icon: LayoutDashboard },
-      { id: 'classes', label: 'الفصول', icon: DoorOpen },
-      { id: 'subjects', label: 'المواد', icon: BookOpen },
-      { id: 'teachers', label: 'المعلمون', icon: GraduationCap },
-      { id: 'schedule', label: 'الجدول', icon: CalendarDays },
-      { id: 'general', label: 'الجدول العام', icon: Grid2x2 },
-      { id: 'settings', label: 'الإعدادات', icon: Settings },
-      { id: 'flutter', label: 'كود Flutter', icon: Code2 },
-    ];
+  const desktopNavItems: {
+    id: AppTab;
+    label: string;
+    icon: typeof LayoutDashboard;
+  }[] = [
+    { id: 'home', label: 'الرئيسية', icon: LayoutDashboard },
+    { id: 'classes', label: 'الفصول', icon: DoorOpen },
+    { id: 'subjects', label: 'المواد', icon: BookOpen },
+    { id: 'teachers', label: 'المعلمون', icon: GraduationCap },
+    { id: 'schedule', label: 'الجدول', icon: CalendarDays },
+    { id: 'general', label: 'الجدول العام', icon: Grid2x2 },
+    { id: 'settings', label: 'الإعدادات', icon: Settings },
+  ];
+
+  const bottomNavItems: {
+    id: AppTab;
+    label: string;
+    icon: typeof LayoutDashboard;
+  }[] = [
+    { id: 'home', label: 'الرئيسية', icon: LayoutDashboard },
+    { id: 'classes', label: 'الفصول', icon: DoorOpen },
+    { id: 'subjects', label: 'المواد', icon: BookOpen },
+    { id: 'teachers', label: 'المعلمون', icon: GraduationCap },
+    { id: 'schedule', label: 'الجدول', icon: CalendarDays },
+    { id: 'settings', label: 'الإعدادات', icon: Settings },
+  ];
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 lg:pb-0">
@@ -157,7 +172,7 @@ function AppShell() {
           </button>
 
           <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-slate-600">
-            {navItems.map((item) => {
+            {desktopNavItems.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
@@ -179,16 +194,16 @@ function AppShell() {
           <button
             type="button"
             onClick={handleAutoDistribute}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl bg-teal-700 px-3 text-xs font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-xl bg-teal-700 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3 w-3" />
             <span>وزع الجدول تلقائياً</span>
           </button>
         </div>
       </header>
 
       {/* المحتوى الرئيسي */}
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-6">
+      <main className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:py-5">
         {!isOnline && (
           <div
             role="status"
@@ -196,6 +211,25 @@ function AppShell() {
           >
             <WifiOff className="h-4 w-4 shrink-0 text-amber-700" />
             <span>أنت غير متصل، سيتم المزامنة عند عودة الإنترنت</span>
+          </div>
+        )}
+
+        {isOnline && syncIssue && (
+          <div
+            role="status"
+            className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-950"
+          >
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+              <span>حدثت مشكلة في المزامنة، سيتم المحاولة لاحقاً</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void retryCloudSync()}
+              className="inline-flex h-7 items-center rounded-xl bg-teal-700 px-3 text-[11px] font-semibold text-white hover:bg-teal-800"
+            >
+              إعادة المحاولة
+            </button>
           </div>
         )}
 
@@ -239,13 +273,12 @@ function AppShell() {
         )}
         {activeTab === 'general' && <GeneralTeachersScheduleView />}
         {activeTab === 'settings' && <SettingsView />}
-        {activeTab === 'flutter' && <FlutterCodeView />}
       </main>
 
       {/* شريط التنقل السفلي للجوال */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md lg:hidden">
-        <div className="grid h-15 grid-cols-8 items-center">
-          {navItems.map((item) => {
+        <div className="grid h-14 grid-cols-6 items-center">
+          {bottomNavItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (

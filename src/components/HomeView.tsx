@@ -24,8 +24,7 @@ export type AppTab =
   | 'pin'
   | 'schedule'
   | 'general'
-  | 'settings'
-  | 'flutter';
+  | 'settings';
 
 interface HomeViewProps {
   onNavigate: (tab: AppTab) => void;
@@ -55,18 +54,19 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
     classes.length === 0 && subjects.length === 0 && teachers.length === 0;
 
   return (
-    <div className="space-y-6">
-      {/* عنوان الصفحة الرئيسية الجميل */}
-      <section className="rounded-3xl border border-slate-200/80 bg-gradient-to-l from-teal-50/70 via-white to-white px-6 py-6 text-center shadow-2xs">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-          الجدول المدرسي
-        </h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-slate-500">
-          {schoolName.trim()
-            ? schoolName.trim()
-            : 'إدارة الفصول والمواد والمعلمين وبناء الجداول بذكاء ومرونة'}
-        </p>
-      </section>
+    <div className="flex min-h-[calc(100vh-8.5rem)] flex-col justify-between gap-4">
+      <div className="space-y-4">
+        {/* عنوان الصفحة الرئيسية الجميل */}
+        <section className="rounded-3xl border border-slate-200/80 bg-gradient-to-l from-teal-50/70 via-white to-white px-5 py-4 text-center shadow-2xs">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            الجدول المدرسي
+          </h1>
+          <p className="mt-1 text-xs text-slate-500">
+            {schoolName.trim()
+              ? schoolName.trim()
+              : 'إدارة الفصول والمواد والمعلمين وبناء الجداول بذكاء ومرونة'}
+          </p>
+        </section>
 
       {isEmpty ? (
         <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
@@ -125,64 +125,64 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
           </div>
         </section>
       ) : (
-        <section className="grid grid-cols-3 gap-3">
+        <section className="grid grid-cols-3 gap-2.5">
           <button
             type="button"
             onClick={() => onNavigate('classes')}
-            className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-4 py-3.5 text-right transition-all hover:border-teal-700 hover:shadow-xs"
+            className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-3.5 py-2.5 text-right transition-all hover:border-teal-700 hover:shadow-xs"
           >
             <div>
-              <div className="text-xs font-medium text-slate-500">الفصول</div>
-              <div className="mt-0.5 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+              <div className="text-[11px] font-medium text-slate-500">الفصول</div>
+              <div className="mt-0.5 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">
                 {classes.length}
               </div>
             </div>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-              <DoorOpen className="h-4 w-4" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+              <DoorOpen className="h-3.5 w-3.5" />
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('subjects')}
-            className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-4 py-3.5 text-right transition-all hover:border-teal-700 hover:shadow-xs"
+            className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-3.5 py-2.5 text-right transition-all hover:border-teal-700 hover:shadow-xs"
           >
             <div>
-              <div className="text-xs font-medium text-slate-500">المواد</div>
-              <div className="mt-0.5 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+              <div className="text-[11px] font-medium text-slate-500">المواد</div>
+              <div className="mt-0.5 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">
                 {subjects.length}
               </div>
             </div>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-              <BookOpen className="h-4 w-4" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+              <BookOpen className="h-3.5 w-3.5" />
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('teachers')}
-            className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-4 py-3.5 text-right transition-all hover:border-teal-700 hover:shadow-xs"
+            className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-3.5 py-2.5 text-right transition-all hover:border-teal-700 hover:shadow-xs"
           >
             <div>
-              <div className="text-xs font-medium text-slate-500">المعلمون</div>
-              <div className="mt-0.5 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
+              <div className="text-[11px] font-medium text-slate-500">المعلمون</div>
+              <div className="mt-0.5 text-lg sm:text-xl font-bold text-slate-900 tabular-nums">
                 {teachers.length}
               </div>
             </div>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-              <GraduationCap className="h-4 w-4" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+              <GraduationCap className="h-3.5 w-3.5" />
             </div>
           </button>
         </section>
       )}
 
-      {/* محرك التوزيع الذكي بأزرار مرتبة وصغيرة وزر توزيع في الوسط */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-5 space-y-4">
+      {/* محرك التوزيع الذكي بأزرار مصغرة ومرتبة وزر توزيع صغير في الوسط */}
+      <section className="rounded-3xl border border-slate-200 bg-white p-4 space-y-3">
         <div className="text-center">
-          <h2 className="text-base font-bold text-slate-900">
+          <h2 className="text-sm font-bold text-slate-900">
             محرك التوزيع الذكي
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-0.5 text-[11px] text-slate-500">
             يبني جدولاً متوازناً بدون تعارضات مع احترام التثبيت اليدوي وحجب المنتدبين.
           </p>
         </div>
@@ -192,39 +192,39 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
           <button
             type="button"
             onClick={onAutoDistribute}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap shadow-2xs"
+            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-4 text-[11px] font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap shadow-2xs"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3 w-3" />
             <span>وزع الجدول تلقائياً</span>
           </button>
         </div>
 
         {/* بقية الأزرار بحجم صغير ومرتب */}
-        <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
           {currentEntries.length > 0 && (
             <>
               <button
                 type="button"
                 onClick={() => onNavigate('schedule')}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+                className="inline-flex h-7 items-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 text-[11px] font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
               >
-                <CalendarCheck className="h-3.5 w-3.5" />
+                <CalendarCheck className="h-3 w-3" />
                 <span>عرض الجدول الحالي</span>
               </button>
               <button
                 type="button"
                 onClick={() => setShowPdfModal(true)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+                className="inline-flex h-7 items-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 text-[11px] font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
               >
-                <FileDown className="h-3.5 w-3.5" />
+                <FileDown className="h-3 w-3" />
                 <span>تصدير جدول المدرسة PDF</span>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('general')}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+                className="inline-flex h-7 items-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 text-[11px] font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
               >
-                <Grid2x2 className="h-3.5 w-3.5" />
+                <Grid2x2 className="h-3 w-3" />
                 <span>الجدول العام للمعلمين</span>
               </button>
             </>
@@ -232,9 +232,9 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
           <button
             type="button"
             onClick={() => onNavigate('pin')}
-            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-950 hover:bg-amber-100 whitespace-nowrap"
+            className="inline-flex h-7 items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-2.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-100 whitespace-nowrap"
           >
-            <Lock className="h-3.5 w-3.5 text-amber-700" />
+            <Lock className="h-3 w-3 text-amber-700" />
             <span>
               {pinnedSlots.length > 0
                 ? `تثبيت حصص يدوياً (${pinnedSlots.length})`
@@ -244,19 +244,19 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
           <button
             type="button"
             onClick={() => onNavigate('settings')}
-            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex h-7 items-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 text-[11px] font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
           >
-            <Settings className="h-3.5 w-3.5" />
+            <Settings className="h-3 w-3" />
             <span>الإعدادات والملف</span>
           </button>
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-2.5">
+        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-3.5 py-2">
           <div>
-            <div className="text-xs font-bold text-slate-900">
+            <div className="text-[11px] font-bold text-slate-900">
               السماح بالرياضيات في السابعة
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="text-[10px] text-slate-500">
               عند الإيقاف يمنع التوزيع التلقائي وضع مادة الرياضيات في الحصة السابعة (إلا إذا ثُبتت يدوياً).
             </div>
           </div>
@@ -381,6 +381,20 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
           </div>
         </section>
       )}
+      </div>
+
+      {/* تذييل الصفحة الرئيسية الثابت والهادئ */}
+      <footer className="mt-2 border-t border-slate-200/80 pt-3 pb-1 text-center">
+        <p className="font-display text-xs font-bold text-slate-700">
+          معد التطبيق الأستاذ سليمان المحمودي
+        </p>
+        <p dir="ltr" className="mt-0.5 text-[11px] font-medium text-slate-500">
+          Developed by Mr. Sulaiman Al-Mahmoudi
+        </p>
+        <p dir="ltr" className="mt-0.5 text-[11px] font-medium text-teal-700">
+          sa4081@gmail.com
+        </p>
+      </footer>
 
       {showPdfModal && (
         <PdfExportModal

@@ -110,6 +110,7 @@ interface SchoolContextValue {
   pendingSync: boolean;
   isSyncing: boolean;
   cloudSchemaMissing: boolean;
+  syncIssue: boolean;
 
   saveProfile: (data: {
     fullName: string;
@@ -340,6 +341,7 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
   const [pendingSync, setPendingSync] = useState<boolean>(false);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [cloudSchemaMissing, setCloudSchemaMissing] = useState<boolean>(false);
+  const [syncIssue, setSyncIssue] = useState<boolean>(false);
 
   const hydratedUserIdRef = useRef<string | null>(null);
   const suppressNextPushRef = useRef<boolean>(false);
@@ -477,12 +479,17 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
 
         if (!remote.ok) {
           if (remote.schemaMissing) setCloudSchemaMissing(true);
-          if (remote.networkError) setIsOnline(false);
+          if (remote.networkError) {
+            setIsOnline(false);
+          } else {
+            setSyncIssue(true);
+          }
           if (remote.profile) setProfile(remote.profile);
           return;
         }
 
         setCloudSchemaMissing(false);
+        setSyncIssue(false);
         setIsOnline(true);
 
         if (remote.profile) {
@@ -504,10 +511,14 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
             remote.profile ?? initialMeta.profile
           );
           if (pushRes.ok) {
+            setSyncIssue(false);
             safeRemoveItem(getUserPendingSyncKey(user.id));
             setPendingSync(false);
           } else if (pushRes.networkError) {
             setIsOnline(false);
+          } else {
+            if (pushRes.schemaMissing) setCloudSchemaMissing(true);
+            setSyncIssue(true);
           }
           return;
         }
@@ -534,6 +545,7 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
             remote.profile ?? initialMeta.profile
           );
           if (uploadRes.ok) {
+            setSyncIssue(false);
             safeSetItem(LEGACY_MIGRATED_OWNER_KEY, user.id);
             safeRemoveItem(getUserPendingSyncKey(user.id));
             setPendingSync(false);
@@ -543,6 +555,8 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
               setIsOnline(false);
               safeSetItem(getUserPendingSyncKey(user.id), '1');
               setPendingSync(true);
+            } else {
+              setSyncIssue(true);
             }
           }
           return;
@@ -650,6 +664,7 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
           setProfile(null);
           setPendingSync(false);
           setCloudSchemaMissing(false);
+          setSyncIssue(false);
         }
       }
     );
@@ -720,12 +735,17 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
           );
           if (res.ok) {
             setCloudSchemaMissing(false);
+            setSyncIssue(false);
             setIsOnline(true);
             safeRemoveItem(getUserPendingSyncKey(userId));
             setPendingSync(false);
           } else {
             if (res.schemaMissing) setCloudSchemaMissing(true);
-            if (res.networkError) setIsOnline(false);
+            if (res.networkError) {
+              setIsOnline(false);
+            } else {
+              setSyncIssue(true);
+            }
             safeSetItem(getUserPendingSyncKey(userId), '1');
             setPendingSync(true);
           }
@@ -824,17 +844,18 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
 
       if (res.ok) {
         setCloudSchemaMissing(false);
+        setSyncIssue(false);
         return { ok: true, message: 'تم حفظ ملف المدير ومزامنته سحابياً بنجاح.' };
       }
 
       if (res.schemaMissing) {
         setCloudSchemaMissing(true);
+        setSyncIssue(true);
         safeSetItem(getUserPendingSyncKey(authUser.id), '1');
         setPendingSync(true);
         return {
           ok: false,
-          message:
-            'تم حفظ التعديل مؤقتاً. تأكد من إنشاء جداول Supabase (profiles و settings) لإتمام المزامنة.',
+          message: 'حدثت مشكلة في المزامنة، سيتم المحاولة لاحقاً',
         };
       }
 
@@ -849,9 +870,10 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
+      setSyncIssue(true);
       return {
         ok: false,
-        message: res.errorMessage ?? 'تعذر حفظ الملف سحابياً حالياً.',
+        message: 'حدثت مشكلة في المزامنة، سيتم المحاولة لاحقاً',
       };
     },
     [authUser, educationDept, principalName, profile?.email]
@@ -898,6 +920,7 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
     setProfile(null);
     setPendingSync(false);
     setCloudSchemaMissing(false);
+    setSyncIssue(false);
   }, [
     activitySlots,
     authUser,
@@ -1258,6 +1281,7 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
         pendingSync,
         isSyncing,
         cloudSchemaMissing,
+        syncIssue,
         saveProfile,
         saveSchoolHeader,
         retryCloudSync,

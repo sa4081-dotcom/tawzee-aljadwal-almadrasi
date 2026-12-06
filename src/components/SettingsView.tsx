@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   Cloud,
   Copy,
-  Database,
   Download,
   FileUp,
   LogOut,
@@ -16,7 +15,6 @@ import {
 import { useSchool } from '../context/SchoolContext';
 import { ParsedSchoolBackup, parseAndValidateBackup } from '../services/backup';
 import { DEFAULT_MANAGER_NAME } from '../services/cloudSync';
-import { SUPABASE_SETUP_SQL } from '../services/supabaseClient';
 
 export function SettingsView() {
   const {
@@ -29,7 +27,8 @@ export function SettingsView() {
     schoolName: ctxSchoolName,
     educationDept: ctxEducationDept,
     principalName: ctxPrincipalName,
-    cloudSchemaMissing,
+    isOnline,
+    syncIssue,
     pendingSync,
     isSyncing,
     saveProfile,
@@ -53,7 +52,6 @@ export function SettingsView() {
     text: string;
   } | null>(null);
   const [settingsSavedMsg, setSettingsSavedMsg] = useState<string | null>(null);
-  const [sqlCopied, setSqlCopied] = useState(false);
 
   const [pastedJson, setPastedJson] = useState('');
   const [pendingPreview, setPendingPreview] =
@@ -106,16 +104,6 @@ export function SettingsView() {
     });
     setSettingsSavedMsg('تم حفظ بيانات المدرسة والترويسة الرسمية بنجاح.');
     setTimeout(() => setSettingsSavedMsg(null), 4000);
-  };
-
-  const handleCopySql = async () => {
-    try {
-      await navigator.clipboard.writeText(SUPABASE_SETUP_SQL);
-      setSqlCopied(true);
-      setTimeout(() => setSqlCopied(false), 3000);
-    } catch {
-      // تجاهل
-    }
   };
 
   const handleExportDownload = () => {
@@ -313,32 +301,19 @@ export function SettingsView() {
           )}
         </form>
 
-        {cloudSchemaMissing && (
-          <div className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 space-y-2">
-            <div className="flex items-center gap-2 font-bold">
-              <Database className="h-4 w-4 shrink-0 text-amber-700" />
-              <span>جداول المزامنة السحابية غير منشأة في Supabase بعد</span>
+        {syncIssue && isOnline && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
+            <div className="flex items-center gap-2 font-medium">
+              <AlertCircle className="h-4 w-4 shrink-0 text-amber-700" />
+              <span>حدثت مشكلة في المزامنة، سيتم المحاولة لاحقاً</span>
             </div>
-            <p className="leading-relaxed text-amber-900">
-              بياناتك محفوظة بأمان محلياً على هذا الجهاز ولن تضيع. لتفعيل المزامنة السحابية مع بقية الأجهزة، انسخ كود SQL ونفذه مرة واحدة في Supabase SQL Editor ثم اضغط «إعادة المحاولة».
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCopySql}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-amber-400 bg-white px-3 text-xs font-semibold text-amber-950 hover:bg-amber-100"
-              >
-                <Copy className="h-3.5 w-3.5" />
-                <span>{sqlCopied ? 'تم نسخ كود SQL' : 'نسخ كود إعداد الجداول SQL'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => void retryCloudSync()}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-teal-700 px-3 text-xs font-semibold text-white hover:bg-teal-800"
-              >
-                <span>إعادة محاولة المزامنة</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => void retryCloudSync()}
+              className="inline-flex h-7 items-center rounded-xl bg-teal-700 px-3 text-[11px] font-semibold text-white hover:bg-teal-800"
+            >
+              إعادة المحاولة
+            </button>
           </div>
         )}
       </section>
@@ -395,7 +370,7 @@ export function SettingsView() {
               النسخ الاحتياطي والاستعادة (JSON)
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              متوافق بالكامل مع تطبيق Flutter على الجوال لتبادل ونقل بيانات المدرسة بين الأجهزة.
+              احفظ نسخة احتياطية كاملة من بيانات المدرسة في ملف واحد أو استعدها عند الحاجة.
             </p>
           </div>
 
