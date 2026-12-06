@@ -309,10 +309,11 @@ export function SettingsView() {
             </div>
             <button
               type="button"
+              disabled={isSyncing}
               onClick={() => void retryCloudSync()}
-              className="inline-flex h-7 items-center rounded-xl bg-teal-700 px-3 text-[11px] font-semibold text-white hover:bg-teal-800"
+              className="inline-flex h-7 items-center rounded-xl bg-teal-700 px-3 text-[11px] font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
             >
-              إعادة المحاولة
+              {isSyncing ? 'جارٍ الإصلاح...' : 'إصلاح المزامنة'}
             </button>
           </div>
         )}

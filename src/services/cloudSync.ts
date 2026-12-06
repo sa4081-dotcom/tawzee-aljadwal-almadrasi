@@ -89,7 +89,132 @@ export function mapAuthErrorMessage(err: unknown): string {
   if (isNetworkError(err)) {
     return 'لا يوجد اتصال بالإنترنت حالياً، يرجى المحاولة عند عودة الشبكة.';
   }
-  return raw || 'تعذر إتمام العملية، يرجى المحاولة مرة أخرى.';
+  return 'تعذر إتمام العملية، يرجى المحاولة مرة أخرى.';
+}
+
+type ScheduleTableName = 'schedules' | 'timetables';
+let cachedScheduleTable: ScheduleTableName | null = null;
+
+async function resolveScheduleTableName(): Promise<ScheduleTableName> {
+  if (cachedScheduleTable) return cachedScheduleTable;
+  try {
+    const { error: schedErr } = await supabase
+      .from('schedules')
+      .select('id')
+      .limit(1);
+    if (!schedErr || !isMissingTableError(schedErr)) {
+      cachedScheduleTable = 'schedules';
+      return 'schedules';
+    }
+    const { error: ttErr } = await supabase
+      .from('timetables')
+      .select('id')
+      .limit(1);
+    if (!ttErr || !isMissingTableError(ttErr)) {
+      cachedScheduleTable = 'timetables';
+      return 'timetables';
+    }
+  } catch {
+    // تجاهل
+  }
+  return 'schedules';
+}
+
+function isMissingColumnError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const errObj = error as { code?: string; message?: string };
+  const code = String(errObj.code ?? '');
+  const msg = String(errObj.message ?? '').toLowerCase();
+  return (
+    code === '42703' ||
+    code === 'PGRST204' ||
+    msg.includes('could not find the') ||
+    (msg.includes('column') && msg.includes('does not exist'))
+  );
+}
+
+async function checkCloudTablesAvailable(): Promise<{
+  ready: boolean;
+  schemaMissing: boolean;
+  networkError: boolean;
+}> {
+  try {
+    const schedTable = await resolveScheduleTableName();
+    const checks = await Promise.all([
+      supabase.from('profiles').select('id').limit(1),
+      supabase.from('classes').select('id').limit(1),
+      supabase.from('subjects').select('id').limit(1),
+      supabase.from('teachers').select('id').limit(1),
+      supabase.from(schedTable).select('id').limit(1),
+      supabase.from('settings').select('user_id').limit(1),
+    ]);
+
+    for (const res of checks) {
+      if (res.error) {
+        if (isNetworkError(res.error)) {
+          return { ready: false, schemaMissing: false, networkError: true };
+        }
+        if (isMissingTableError(res.error)) {
+          return { ready: false, schemaMissing: true, networkError: false };
+        }
+        return { ready: false, schemaMissing: false, networkError: false };
+      }
+    }
+    return { ready: true, schemaMissing: false, networkError: false };
+  } catch (err) {
+    return {
+      ready: false,
+      schemaMissing: isMissingTableError(err),
+      networkError: isNetworkError(err),
+    };
+  }
+}
+
+/**
+ * محاولة تهيئة وإنشاء الجداول السحابية تلقائياً في الخلفية عند أول دخول أو عند طلب إصلاح المزامنة.
+ */
+export async function ensureCloudSchemaInitialized(): Promise<{
+  ok: boolean;
+  schemaMissing: boolean;
+  networkError: boolean;
+}> {
+  const initialCheck = await checkCloudTablesAvailable();
+  if (initialCheck.ready) {
+    return { ok: true, schemaMissing: false, networkError: false };
+  }
+  if (initialCheck.networkError) {
+    return { ok: false, schemaMissing: false, networkError: true };
+  }
+
+  // محاولة استدعاء دوال التهيئة الخلفية إن وُجدت في المشروع السحابي
+  const rpcNames = ['ensure_school_schema', 'init_school_schema'];
+  for (const fnName of rpcNames) {
+    try {
+      const { error } = await supabase.rpc(fnName);
+      if (!error) break;
+    } catch {
+      // المتابعة للمحاولة التالية
+    }
+  }
+
+  const fnNames = ['setup-schema', 'ensure-schema'];
+  for (const fnName of fnNames) {
+    try {
+      const { error } = await supabase.functions.invoke(fnName, { body: {} });
+      if (!error) break;
+    } catch {
+      // المتابعة للمحاولة التالية
+    }
+  }
+
+  // إعادة التحقق من جاهزية الجداول بعد المحاولة التلقائية
+  cachedScheduleTable = null;
+  const recheck = await checkCloudTablesAvailable();
+  return {
+    ok: recheck.ready,
+    schemaMissing: recheck.schemaMissing,
+    networkError: recheck.networkError,
+  };
 }
 
 export async function ensureUserProfile(
@@ -114,11 +239,27 @@ export async function ensureUserProfile(
   };
 
   try {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('profiles')
       .select('id, full_name, email, school_name, education_dept, principal_name')
       .eq('id', user.id)
       .maybeSingle();
+
+    if (error && isMissingColumnError(error)) {
+      const fallback = await supabase
+        .from('profiles')
+        .select('id, full_name, email, school_name')
+        .eq('id', user.id)
+        .maybeSingle();
+      data = fallback.data
+        ? {
+            ...fallback.data,
+            education_dept: '',
+            principal_name: '',
+          }
+        : null;
+      error = fallback.error;
+    }
 
     if (error) {
       return {
@@ -144,7 +285,7 @@ export async function ensureUserProfile(
     }
 
     // إنشاء صف في جدول profiles إذا لم يكن موجوداً
-    const { error: insertErr } = await supabase.from('profiles').upsert(
+    let { error: insertErr } = await supabase.from('profiles').upsert(
       {
         id: user.id,
         full_name: defaultProfile.fullName,
@@ -156,6 +297,19 @@ export async function ensureUserProfile(
       },
       { onConflict: 'id' }
     );
+
+    if (insertErr && isMissingColumnError(insertErr)) {
+      const retryInsert = await supabase.from('profiles').upsert(
+        {
+          id: user.id,
+          full_name: defaultProfile.fullName,
+          email: defaultProfile.email,
+          school_name: defaultProfile.schoolName,
+        },
+        { onConflict: 'id' }
+      );
+      insertErr = retryInsert.error;
+    }
 
     return {
       profile: defaultProfile,
@@ -177,7 +331,7 @@ export async function updateUserProfileInCloud(
 ): Promise<PushCloudResult> {
   try {
     const now = new Date().toISOString();
-    const { error: profileErr } = await supabase.from('profiles').upsert(
+    let { error: profileErr } = await supabase.from('profiles').upsert(
       {
         id: userId,
         full_name: profile.fullName.trim() || DEFAULT_MANAGER_NAME,
@@ -189,6 +343,19 @@ export async function updateUserProfileInCloud(
       },
       { onConflict: 'id' }
     );
+
+    if (profileErr && isMissingColumnError(profileErr)) {
+      const retryProfile = await supabase.from('profiles').upsert(
+        {
+          id: userId,
+          full_name: profile.fullName.trim() || DEFAULT_MANAGER_NAME,
+          email: profile.email.trim(),
+          school_name: profile.schoolName.trim(),
+        },
+        { onConflict: 'id' }
+      );
+      profileErr = retryProfile.error;
+    }
 
     if (profileErr) {
       return {
@@ -257,6 +424,7 @@ export async function fetchAllCloudSchoolData(
       };
     }
 
+    const scheduleTable = await resolveScheduleTableName();
     const [clsRes, subjRes, teachRes, schedRes, setRes] = await Promise.all([
       supabase
         .from('classes')
@@ -274,7 +442,7 @@ export async function fetchAllCloudSchoolData(
         .eq('user_id', user.id)
         .order('sort_order', { ascending: true }),
       supabase
-        .from('schedules')
+        .from(scheduleTable)
         .select('id, title, created_at, is_published, entries')
         .eq('user_id', user.id)
         .order('created_at', { ascending: false }),
@@ -420,7 +588,7 @@ export async function fetchAllCloudSchoolData(
 }
 
 async function syncTableRows<T extends { id: string }>(
-  table: 'classes' | 'subjects' | 'teachers' | 'schedules',
+  table: 'classes' | 'subjects' | 'teachers' | 'schedules' | 'timetables',
   userId: string,
   items: T[],
   mapRow: (item: T, index: number) => Record<string, unknown>
@@ -516,8 +684,9 @@ export async function pushAllCloudSchoolData(
       };
     }
 
+    const scheduleTable = await resolveScheduleTableName();
     const schedSync = await syncTableRows(
-      'schedules',
+      scheduleTable,
       userId,
       payload.savedSchedules,
       (s) => ({

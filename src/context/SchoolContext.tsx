@@ -49,6 +49,7 @@ import {
   DEFAULT_MANAGER_NAME,
   FullCloudSchoolPayload,
   UserProfile,
+  ensureCloudSchemaInitialized,
   fetchAllCloudSchoolData,
   pushAllCloudSchoolData,
   updateUserProfileInCloud,
@@ -469,13 +470,27 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // 2) مزامنة مع السحابة
+      // 2) مزامنة مع السحابة مع محاولة تهيئة الجداول تلقائياً عند أول دخول
       setIsSyncing(true);
       try {
-        const remote = await fetchAllCloudSchoolData(
+        let remote = await fetchAllCloudSchoolData(
           user,
           initialMeta.schoolName
         );
+
+        if (!remote.ok && !remote.networkError) {
+          const schemaInit = await ensureCloudSchemaInitialized();
+          if (schemaInit.networkError) {
+            setIsOnline(false);
+            return;
+          }
+          if (schemaInit.ok) {
+            remote = await fetchAllCloudSchoolData(
+              user,
+              initialMeta.schoolName
+            );
+          }
+        }
 
         if (!remote.ok) {
           if (remote.schemaMissing) setCloudSchemaMissing(true);
@@ -728,11 +743,21 @@ export function SchoolProvider({ children }: { children: React.ReactNode }) {
       void (async () => {
         setIsSyncing(true);
         try {
-          const res = await pushAllCloudSchoolData(
+          let res = await pushAllCloudSchoolData(
             userId,
             payload,
             currentProfile ?? undefined
           );
+          if (!res.ok && !res.networkError && res.schemaMissing) {
+            const schemaInit = await ensureCloudSchemaInitialized();
+            if (schemaInit.ok) {
+              res = await pushAllCloudSchoolData(
+                userId,
+                payload,
+                currentProfile ?? undefined
+              );
+            }
+          }
           if (res.ok) {
             setCloudSchemaMissing(false);
             setSyncIssue(false);
