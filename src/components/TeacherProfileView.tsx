@@ -37,7 +37,7 @@ export function TeacherProfileView({
         <button
           type="button"
           onClick={onBack}
-          className="mt-4 min-h-[44px] rounded-xl bg-teal-700 px-4 py-2 text-sm font-medium text-white"
+          className="mt-4 inline-flex h-8 items-center rounded-xl bg-teal-700 px-3.5 text-xs font-medium text-white"
         >
           العودة لقائمة المعلمين
         </button>
@@ -65,9 +65,9 @@ export function TeacherProfileView({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
+        className="inline-flex h-8 items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
       >
-        <ArrowRight className="h-4 w-4" />
+        <ArrowRight className="h-3.5 w-3.5" />
         <span>العودة إلى قائمة المعلمين</span>
       </button>
 
@@ -226,9 +226,9 @@ export function TeacherProfileView({
             <button
               type="button"
               onClick={() => setShowPdfModal(true)}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
             >
-              <FileDown className="h-4 w-4" />
+              <FileDown className="h-3.5 w-3.5" />
               <span>تصدير جدول المعلم PDF</span>
             </button>
           )}

@@ -2,28 +2,22 @@ import { useState } from 'react';
 import { FileDown, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { useSchool } from '../context/SchoolContext';
 import { WEEK_DAYS } from '../types/school';
-import {
-  getSavedActivitySlots,
-  getSavedEducationDept,
-  getSavedPrincipalName,
-  getSavedSchoolName,
-  isGeneralActivityCell,
-  setSavedActivitySlots,
-  setSavedEducationDept,
-  setSavedPrincipalName,
-  setSavedSchoolName,
-} from '../services/pdfExport';
+import { isGeneralActivityCell } from '../services/pdfExport';
 import { PdfExportModal } from './PdfExportModal';
 
 export function GeneralTeachersScheduleView() {
-  const { classes, subjects, teachers, currentEntries } = useSchool();
+  const {
+    classes,
+    subjects,
+    teachers,
+    currentEntries,
+    schoolName,
+    educationDept,
+    principalName,
+    activitySlots,
+    saveSchoolHeader,
+  } = useSchool();
 
-  const [schoolName, setSchoolName] = useState(getSavedSchoolName);
-  const [educationDept, setEducationDept] = useState(getSavedEducationDept);
-  const [principalName, setPrincipalName] = useState(getSavedPrincipalName);
-  const [activitySlots, setActivitySlots] = useState<string[]>(
-    getSavedActivitySlots
-  );
   const [showHeaderEditor, setShowHeaderEditor] = useState(false);
   const [showActivityEditor, setShowActivityEditor] = useState(false);
   const [showPdfModal, setShowPdfModal] = useState(false);
@@ -48,8 +42,7 @@ export function GeneralTeachersScheduleView() {
     const next = activitySlots.includes(key)
       ? activitySlots.filter((s) => s !== key)
       : [...activitySlots, key];
-    setActivitySlots(next);
-    setSavedActivitySlots(next);
+    saveSchoolHeader({ activitySlots: next });
   };
 
   const toggleTeacherCellActivity = (
@@ -61,14 +54,7 @@ export function GeneralTeachersScheduleView() {
     const next = activitySlots.includes(key)
       ? activitySlots.filter((s) => s !== key)
       : [...activitySlots, key];
-    setActivitySlots(next);
-    setSavedActivitySlots(next);
-  };
-
-  const refreshHeaderFromStorage = () => {
-    setSchoolName(getSavedSchoolName());
-    setEducationDept(getSavedEducationDept());
-    setPrincipalName(getSavedPrincipalName());
+    saveSchoolHeader({ activitySlots: next });
   };
 
   return (
@@ -84,13 +70,13 @@ export function GeneralTeachersScheduleView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowHeaderEditor((v) => !v)}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>بيانات المدرسة</span>
           </button>
 
@@ -98,9 +84,9 @@ export function GeneralTeachersScheduleView() {
             <button
               type="button"
               onClick={() => setShowActivityEditor((v) => !v)}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-3.5 w-3.5" />
               <span>تحديد حصة النشاط</span>
             </button>
           )}
@@ -109,9 +95,9 @@ export function GeneralTeachersScheduleView() {
             type="button"
             disabled={classes.length === 0 || teachers.length === 0}
             onClick={() => setShowPdfModal(true)}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-teal-700 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
           >
-            <FileDown className="h-4 w-4" />
+            <FileDown className="h-3.5 w-3.5" />
             <span>تصدير PDF - ورقة واحدة</span>
           </button>
         </div>
@@ -140,10 +126,7 @@ export function GeneralTeachersScheduleView() {
               <input
                 type="text"
                 value={educationDept}
-                onChange={(e) => {
-                  setEducationDept(e.target.value);
-                  setSavedEducationDept(e.target.value);
-                }}
+                onChange={(e) => saveSchoolHeader({ educationDept: e.target.value })}
                 placeholder="مثال: إدارة التعليم بمنطقة..."
                 className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm focus:border-teal-700 focus:bg-white focus:outline-none"
               />
@@ -155,10 +138,7 @@ export function GeneralTeachersScheduleView() {
               <input
                 type="text"
                 value={schoolName}
-                onChange={(e) => {
-                  setSchoolName(e.target.value);
-                  setSavedSchoolName(e.target.value);
-                }}
+                onChange={(e) => saveSchoolHeader({ schoolName: e.target.value })}
                 placeholder="أدخل اسم المدرسة..."
                 className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm focus:border-teal-700 focus:bg-white focus:outline-none"
               />
@@ -170,10 +150,7 @@ export function GeneralTeachersScheduleView() {
               <input
                 type="text"
                 value={principalName}
-                onChange={(e) => {
-                  setPrincipalName(e.target.value);
-                  setSavedPrincipalName(e.target.value);
-                }}
+                onChange={(e) => saveSchoolHeader({ principalName: e.target.value })}
                 placeholder="يظهر عند التوقيع..."
                 className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-sm focus:border-teal-700 focus:bg-white focus:outline-none"
               />
@@ -435,7 +412,6 @@ export function GeneralTeachersScheduleView() {
         <PdfExportModal
           mode="general"
           activitySlotsOverride={activitySlots}
-          onHeaderUpdated={refreshHeaderFromStorage}
           onClose={() => setShowPdfModal(false)}
         />
       )}

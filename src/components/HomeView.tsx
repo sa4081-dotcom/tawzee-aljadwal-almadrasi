@@ -42,6 +42,7 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
     allowMathInPeriod7,
     currentEntries,
     lastError,
+    schoolName,
     clearError,
     setAllowMathInPeriod7,
     loadSavedSchedule,
@@ -54,197 +55,208 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
     classes.length === 0 && subjects.length === 0 && teachers.length === 0;
 
   return (
-    <div className="space-y-8">
-      {isEmpty ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-8 md:p-10">
-          <div className="max-w-2xl">
-            <h1 className="text-3xl font-bold text-slate-900">
-              توزيع الجدول المدرسي
-            </h1>
-            <p className="mt-3 text-base leading-relaxed text-slate-600">
-              ابدأ بإضافة الفصول ثم المواد ثم المعلمين
-            </p>
-          </div>
+    <div className="space-y-6">
+      {/* عنوان الصفحة الرئيسية الجميل */}
+      <section className="rounded-3xl border border-slate-200/80 bg-gradient-to-l from-teal-50/70 via-white to-white px-6 py-6 text-center shadow-2xs">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+          الجدول المدرسي
+        </h1>
+        <p className="mt-1.5 text-xs sm:text-sm text-slate-500">
+          {schoolName.trim()
+            ? schoolName.trim()
+            : 'إدارة الفصول والمواد والمعلمين وبناء الجداول بذكاء ومرونة'}
+        </p>
+      </section>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+      {isEmpty ? (
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+          <p className="text-center text-sm font-medium text-slate-600">
+            ابدأ بإضافة الفصول ثم المواد ثم المعلمين
+          </p>
+
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => onNavigate('classes')}
-              className="flex flex-col items-start rounded-xl border border-slate-200 bg-slate-50/70 p-5 text-right transition-colors hover:border-teal-700 hover:bg-white"
+              className="flex flex-col items-start rounded-3xl border border-slate-200 bg-slate-50/70 p-4 text-right transition-colors hover:border-teal-700 hover:bg-white"
             >
-              <span className="text-xs font-semibold text-teal-700 tabular-nums">
+              <span className="text-[11px] font-semibold text-teal-700 tabular-nums">
                 01. الخطوة الأولى
               </span>
-              <span className="mt-1.5 text-base font-bold text-slate-900">
+              <span className="mt-1 text-sm font-bold text-slate-900">
                 إضافة الفصول الدراسية
               </span>
-              <span className="mt-1 text-xs leading-relaxed text-slate-600">
-                حدد اسم كل فصل والمرحلة وعدد الحصص لكل يوم من الأحد للخميس.
+              <span className="mt-1 text-xs leading-relaxed text-slate-500">
+                حدد اسم كل فصل وعدد الحصص لكل يوم.
               </span>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('subjects')}
-              className="flex flex-col items-start rounded-xl border border-slate-200 bg-slate-50/70 p-5 text-right transition-colors hover:border-teal-700 hover:bg-white"
+              className="flex flex-col items-start rounded-3xl border border-slate-200 bg-slate-50/70 p-4 text-right transition-colors hover:border-teal-700 hover:bg-white"
             >
-              <span className="text-xs font-semibold text-teal-700 tabular-nums">
+              <span className="text-[11px] font-semibold text-teal-700 tabular-nums">
                 02. الخطوة الثانية
               </span>
-              <span className="mt-1.5 text-base font-bold text-slate-900">
+              <span className="mt-1 text-sm font-bold text-slate-900">
                 إضافة المواد الدراسية
               </span>
-              <span className="mt-1 text-xs leading-relaxed text-slate-600">
-                اختر لون المادة وحدد عدد حصصها الأسبوعية لكل فصل على حدة.
+              <span className="mt-1 text-xs leading-relaxed text-slate-500">
+                اختر اللون وحدد نصاب الحصص لكل فصل.
               </span>
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('teachers')}
-              className="flex flex-col items-start rounded-xl border border-slate-200 bg-slate-50/70 p-5 text-right transition-colors hover:border-teal-700 hover:bg-white"
+              className="flex flex-col items-start rounded-3xl border border-slate-200 bg-slate-50/70 p-4 text-right transition-colors hover:border-teal-700 hover:bg-white"
             >
-              <span className="text-xs font-semibold text-teal-700 tabular-nums">
+              <span className="text-[11px] font-semibold text-teal-700 tabular-nums">
                 03. الخطوة الثالثة
               </span>
-              <span className="mt-1.5 text-base font-bold text-slate-900">
+              <span className="mt-1 text-sm font-bold text-slate-900">
                 تسجيل المعلمين
               </span>
-              <span className="mt-1 text-xs leading-relaxed text-slate-600">
-                سجل المعلم وتخصصه واختر المواد والفصول المسندة إليه.
+              <span className="mt-1 text-xs leading-relaxed text-slate-500">
+                سجل المعلم واختر مواده وفصوله المسندة.
               </span>
             </button>
           </div>
         </section>
       ) : (
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <section className="grid grid-cols-3 gap-3">
           <button
             type="button"
             onClick={() => onNavigate('classes')}
-            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 text-right transition-colors hover:border-teal-700"
+            className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-4 py-3.5 text-right transition-all hover:border-teal-700 hover:shadow-xs"
           >
             <div>
-              <div className="text-sm text-slate-600">الفصول الدراسية</div>
-              <div className="mt-1 text-3xl font-bold text-slate-900 tabular-nums">
+              <div className="text-xs font-medium text-slate-500">الفصول</div>
+              <div className="mt-0.5 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
                 {classes.length}
               </div>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-              <DoorOpen className="h-6 w-6" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+              <DoorOpen className="h-4 w-4" />
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('subjects')}
-            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 text-right transition-colors hover:border-teal-700"
+            className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-4 py-3.5 text-right transition-all hover:border-teal-700 hover:shadow-xs"
           >
             <div>
-              <div className="text-sm text-slate-600">المواد الدراسية</div>
-              <div className="mt-1 text-3xl font-bold text-slate-900 tabular-nums">
+              <div className="text-xs font-medium text-slate-500">المواد</div>
+              <div className="mt-0.5 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
                 {subjects.length}
               </div>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-              <BookOpen className="h-6 w-6" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+              <BookOpen className="h-4 w-4" />
             </div>
           </button>
 
           <button
             type="button"
             onClick={() => onNavigate('teachers')}
-            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 text-right transition-colors hover:border-teal-700"
+            className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white px-4 py-3.5 text-right transition-all hover:border-teal-700 hover:shadow-xs"
           >
             <div>
-              <div className="text-sm text-slate-600">المعلمون</div>
-              <div className="mt-1 text-3xl font-bold text-slate-900 tabular-nums">
+              <div className="text-xs font-medium text-slate-500">المعلمون</div>
+              <div className="mt-0.5 text-xl sm:text-2xl font-bold text-slate-900 tabular-nums">
                 {teachers.length}
               </div>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-              <GraduationCap className="h-6 w-6" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+              <GraduationCap className="h-4 w-4" />
             </div>
           </button>
         </section>
       )}
 
-      {/* الزر الكبير للتوزيع التلقائي */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              محرك التوزيع الذكي
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              يقرأ جميع الفصول والمواد والمعلمين ويبني جدولاً متوازناً بدون تعارضات أو تكرار غير ضروري.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {currentEntries.length > 0 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('schedule')}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
-                >
-                  <CalendarCheck className="h-4 w-4" />
-                  <span>عرض الجدول الحالي</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowPdfModal(true)}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
-                >
-                  <FileDown className="h-4 w-4" />
-                  <span>تصدير جدول المدرسة PDF</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('general')}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
-                >
-                  <Grid2x2 className="h-4 w-4" />
-                  <span>الجدول العام للمعلمين</span>
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={() => onNavigate('settings')}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
-            >
-              <Settings className="h-4 w-4" />
-              <span>الإعدادات والنسخ الاحتياطي</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('pin')}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-950 hover:bg-amber-100 whitespace-nowrap"
-            >
-              <Lock className="h-4 w-4 text-amber-700" />
-              <span>
-                {pinnedSlots.length > 0
-                  ? `تثبيت حصص يدوياً قبل التوزيع (${pinnedSlots.length})`
-                  : 'تثبيت حصص يدوياً قبل التوزيع'}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={onAutoDistribute}
-              className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-xl bg-teal-700 px-7 py-3 text-base font-bold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
-            >
-              <Sparkles className="h-5 w-5" />
-              <span>وزع الجدول تلقائياً</span>
-            </button>
-          </div>
+      {/* محرك التوزيع الذكي بأزرار مرتبة وصغيرة وزر توزيع في الوسط */}
+      <section className="rounded-3xl border border-slate-200 bg-white p-5 space-y-4">
+        <div className="text-center">
+          <h2 className="text-base font-bold text-slate-900">
+            محرك التوزيع الذكي
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            يبني جدولاً متوازناً بدون تعارضات مع احترام التثبيت اليدوي وحجب المنتدبين.
+          </p>
         </div>
 
-        <label className="mt-4 flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3">
+        {/* زر التوزيع التلقائي صغير وفي الوسط */}
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={onAutoDistribute}
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-5 text-xs font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap shadow-2xs"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>وزع الجدول تلقائياً</span>
+          </button>
+        </div>
+
+        {/* بقية الأزرار بحجم صغير ومرتب */}
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {currentEntries.length > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={() => onNavigate('schedule')}
+                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              >
+                <CalendarCheck className="h-3.5 w-3.5" />
+                <span>عرض الجدول الحالي</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPdfModal(true)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              >
+                <FileDown className="h-3.5 w-3.5" />
+                <span>تصدير جدول المدرسة PDF</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('general')}
+                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+              >
+                <Grid2x2 className="h-3.5 w-3.5" />
+                <span>الجدول العام للمعلمين</span>
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => onNavigate('pin')}
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 text-xs font-semibold text-amber-950 hover:bg-amber-100 whitespace-nowrap"
+          >
+            <Lock className="h-3.5 w-3.5 text-amber-700" />
+            <span>
+              {pinnedSlots.length > 0
+                ? `تثبيت حصص يدوياً (${pinnedSlots.length})`
+                : 'تثبيت حصص يدوياً قبل التوزيع'}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('settings')}
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+          >
+            <Settings className="h-3.5 w-3.5" />
+            <span>الإعدادات والملف</span>
+          </button>
+        </div>
+
+        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-2.5">
           <div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-xs font-bold text-slate-900">
               السماح بالرياضيات في السابعة
             </div>
-            <div className="text-xs text-slate-600">
+            <div className="text-[11px] text-slate-500">
               عند الإيقاف يمنع التوزيع التلقائي وضع مادة الرياضيات في الحصة السابعة (إلا إذا ثُبتت يدوياً).
             </div>
           </div>
@@ -252,17 +264,17 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
             type="checkbox"
             checked={allowMathInPeriod7}
             onChange={(e) => setAllowMathInPeriod7(e.target.checked)}
-            className="h-5 w-5 shrink-0 accent-teal-700"
+            className="h-4 w-4 shrink-0 accent-teal-700"
           />
         </label>
 
         {lastError && (
-          <div className="mt-4 flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-            <div className="flex items-start gap-2.5">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+          <div className="flex items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-800">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
               <div>
                 <div className="font-bold">تعذر توزيع الجدول</div>
-                <p className="mt-1 leading-relaxed">{lastError}</p>
+                <p className="mt-0.5 leading-relaxed">{lastError}</p>
               </div>
             </div>
             <button
@@ -278,14 +290,14 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
 
       {/* فحص تطابق حصص الفصول مع حصص المواد */}
       {classes.length > 0 && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h3 className="text-base font-bold text-slate-900">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5">
+          <h3 className="text-sm font-bold text-slate-900">
             توازن الحصص الأسبوعية للفصول
           </h3>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-slate-500">
             يتحقق التوزيع عند تطابق مجموع حصص المواد في كل فصل مع إجمالي حصص الفصل الأسبوعية.
           </p>
-          <div className="mt-4 divide-y divide-slate-100">
+          <div className="mt-3 divide-y divide-slate-100">
             {classes.map((cls) => {
               const clsTotal = getClassWeeklyTotal(cls);
               const subjTotal = subjects.reduce(
@@ -296,24 +308,23 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
               return (
                 <div
                   key={cls.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
                 >
                   <div>
                     <span className="font-semibold text-slate-900">
                       {cls.name}
                     </span>
-                    <span className="mx-2 text-slate-300" aria-hidden="true">
+                    <span className="mx-1.5 text-slate-300" aria-hidden="true">
                       ·
                     </span>
-                    <span className="text-xs text-slate-500">{cls.stage}</span>
+                    <span className="text-slate-500">{cls.stage}</span>
                   </div>
-                  <div className="flex items-center gap-4 text-xs tabular-nums">
+                  <div className="flex items-center gap-3 tabular-nums">
                     <span className="text-slate-600">
-                      حصص الفصل: <strong className="text-slate-900">{clsTotal}</strong>
+                      الفصل: <strong className="text-slate-900">{clsTotal}</strong>
                     </span>
                     <span className="text-slate-600">
-                      حصص المواد:{' '}
-                      <strong className="text-slate-900">{subjTotal}</strong>
+                      المواد: <strong className="text-slate-900">{subjTotal}</strong>
                     </span>
                     <span
                       className={`font-semibold ${
@@ -332,13 +343,13 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
 
       {/* الجداول المحفوظة */}
       {savedSchedules.length > 0 && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h3 className="text-base font-bold text-slate-900">الجداول المحفوظة</h3>
-          <div className="mt-3 divide-y divide-slate-100">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5">
+          <h3 className="text-sm font-bold text-slate-900">الجداول المحفوظة</h3>
+          <div className="mt-2.5 divide-y divide-slate-100">
             {savedSchedules.map((saved) => (
               <div
                 key={saved.id}
-                className="flex items-center justify-between gap-4 py-3"
+                className="flex items-center justify-between gap-3 py-2.5"
               >
                 <button
                   type="button"
@@ -348,10 +359,10 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
                   }}
                   className="min-w-0 flex-1 text-right"
                 >
-                  <div className="truncate text-sm font-semibold text-slate-900 hover:text-teal-700">
+                  <div className="truncate text-xs sm:text-sm font-semibold text-slate-900 hover:text-teal-700">
                     {saved.title}
                   </div>
-                  <div className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                  <div className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
                     <span>{saved.isPublished ? 'منشور' : 'مسودة'}</span>
                     <span className="mx-1.5" aria-hidden="true">·</span>
                     <span>{saved.entries.length} حصة</span>
@@ -361,9 +372,9 @@ export function HomeView({ onNavigate, onAutoDistribute }: HomeViewProps) {
                   type="button"
                   onClick={() => deleteSavedSchedule(saved.id)}
                   aria-label={`حذف ${saved.title}`}
-                  className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             ))}

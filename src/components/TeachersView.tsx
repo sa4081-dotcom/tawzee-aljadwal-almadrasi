@@ -166,9 +166,9 @@ export function TeachersView({ onSelectTeacher }: TeachersViewProps) {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
+          className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 text-xs font-medium text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" />
           <span>إضافة معلم</span>
         </button>
       </div>
@@ -195,9 +195,9 @@ export function TeachersView({ onSelectTeacher }: TeachersViewProps) {
           <button
             type="button"
             onClick={openAdd}
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
+            className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 text-xs font-medium text-white hover:bg-teal-800"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             <span>إضافة أول معلم</span>
           </button>
         </div>
@@ -240,17 +240,17 @@ export function TeachersView({ onSelectTeacher }: TeachersViewProps) {
                     type="button"
                     onClick={() => openEdit(teacher)}
                     aria-label={`تعديل ${teacher.name}`}
-                    className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(teacher)}
                     aria-label={`حذف ${teacher.name}`}
-                    className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-red-600 hover:bg-red-50"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -286,7 +286,7 @@ export function TeachersView({ onSelectTeacher }: TeachersViewProps) {
               <button
                 type="button"
                 onClick={() => onSelectTeacher(teacher.id)}
-                className="mt-3 inline-flex min-h-[40px] items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
+                className="mt-3 inline-flex h-8 items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-800"
               >
                 <span>فتح صفحة المعلم</span>
                 <ChevronLeft className="h-3.5 w-3.5" />
@@ -478,9 +478,9 @@ export function TeachersView({ onSelectTeacher }: TeachersViewProps) {
                       <button
                         type="button"
                         onClick={addAssignmentCard}
-                        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-dashed border-teal-700 bg-teal-50/40 px-4 py-2 text-sm font-semibold text-teal-800 transition-colors hover:bg-teal-50"
+                        className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-teal-700 bg-teal-50/40 px-3 text-xs font-semibold text-teal-800 transition-colors hover:bg-teal-50"
                       >
-                        <Plus className="h-4 w-4" />
+                        <Plus className="h-3.5 w-3.5" />
                         <span>{addButtonLabel}</span>
                       </button>
                     )}
@@ -489,22 +489,22 @@ export function TeachersView({ onSelectTeacher }: TeachersViewProps) {
               </div>
 
               {formError && (
-                <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="rounded-xl bg-red-50 px-4 py-3 text-xs text-red-700">
                   {formError}
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="min-h-[44px] rounded-xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                  className="h-8 rounded-xl px-3 text-xs font-medium text-slate-600 hover:bg-slate-100"
                 >
                   إلغاء
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] rounded-xl bg-teal-700 px-5 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                  className="h-8 rounded-xl bg-teal-700 px-3.5 text-xs font-medium text-white hover:bg-teal-800"
                 >
                   {editingTeacher ? 'حفظ التعديل' : 'إضافة المعلم'}
                 </button>
@@ -525,11 +525,11 @@ export function TeachersView({ onSelectTeacher }: TeachersViewProps) {
             <p className="mt-2 text-sm text-slate-600">
               هل تريد حذف المعلم «{deleteTarget.name}»؟
             </p>
-            <div className="mt-5 flex items-center justify-end gap-3">
+            <div className="mt-5 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="min-h-[44px] rounded-xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                className="h-8 rounded-xl px-3 text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
                 إلغاء
               </button>
@@ -539,7 +539,7 @@ export function TeachersView({ onSelectTeacher }: TeachersViewProps) {
                   deleteTeacher(deleteTarget.id);
                   setDeleteTarget(null);
                 }}
-                className="min-h-[44px] rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                className="h-8 rounded-xl bg-red-600 px-3.5 text-xs font-medium text-white hover:bg-red-700"
               >
                 حذف
               </button>

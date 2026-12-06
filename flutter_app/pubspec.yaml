@@ -1,5 +1,5 @@
 name: school_timetable
-description: تطبيق توزيع الجدول المدرسي الذكي باللغة العربية (RTL) مع دعم العمل بدون إنترنت.
+description: تطبيق الجدول المدرسي الذكي باللغة العربية (RTL) مع دعم العمل بدون إنترنت.
 publish_to: 'none'
 version: 1.0.0+1
 

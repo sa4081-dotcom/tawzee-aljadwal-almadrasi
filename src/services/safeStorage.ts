@@ -118,3 +118,21 @@ export function safeSetItem(key: string, value: string): void {
     switchToInMemoryFallback();
   }
 }
+
+export function safeRemoveItem(key: string): void {
+  memoryFallback.delete(key);
+  if (!detectStorageAvailability()) {
+    return;
+  }
+  try {
+    const storage = getNativeStorage();
+    if (!storage) {
+      switchToInMemoryFallback();
+      return;
+    }
+    storage.removeItem(key);
+  } catch {
+    switchToInMemoryFallback();
+  }
+}
+

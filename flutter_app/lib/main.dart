@@ -51,7 +51,7 @@ class SchoolTimetableApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'توزيع الجدول المدرسي',
+      title: 'الجدول المدرسي',
       debugShowCheckedModeBanner: false,
       // دعم اللغة العربية واتجاه RTL بالكامل
       locale: const Locale('ar', 'SA'),

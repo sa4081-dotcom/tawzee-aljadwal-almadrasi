@@ -56,7 +56,7 @@ export default defineConfig(() => {
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <title>توزيع الجدول المدرسي</title>
+    <title>الجدول المدرسي</title>
     <script>
       location.replace('./');
     </script>

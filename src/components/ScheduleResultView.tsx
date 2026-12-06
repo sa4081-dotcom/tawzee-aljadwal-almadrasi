@@ -87,9 +87,9 @@ export function ScheduleResultView({
         <button
           type="button"
           onClick={handleRedistribute}
-          className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
+          className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 text-xs font-medium text-white hover:bg-teal-800"
         >
-          <RefreshCw className="h-4 w-4" />
+          <RefreshCw className="h-3.5 w-3.5" />
           <span>وزع الجدول تلقائياً</span>
         </button>
         {lastError && (
@@ -127,14 +127,14 @@ export function ScheduleResultView({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           {onOpenPin && (
             <button
               type="button"
               onClick={onOpenPin}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-950 transition-colors hover:bg-amber-100 whitespace-nowrap"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 text-xs font-medium text-amber-950 transition-colors hover:bg-amber-100 whitespace-nowrap"
             >
-              <Lock className="h-4 w-4 text-amber-700" />
+              <Lock className="h-3.5 w-3.5 text-amber-700" />
               <span>
                 {pinnedSlots.length > 0
                   ? `التثبيت اليدوي (${pinnedSlots.length})`
@@ -145,43 +145,43 @@ export function ScheduleResultView({
           <button
             type="button"
             onClick={handleRedistribute}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw className="h-3.5 w-3.5" />
             <span>إعادة التوزيع</span>
           </button>
           <button
             type="button"
             onClick={() => handleSave(false)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap"
           >
-            <Save className="h-4 w-4" />
+            <Save className="h-3.5 w-3.5" />
             <span>حفظ كمسودة</span>
           </button>
           <button
             type="button"
             onClick={() => setPdfModal({ mode: 'school' })}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap"
           >
-            <FileDown className="h-4 w-4" />
+            <FileDown className="h-3.5 w-3.5" />
             <span>تصدير جدول المدرسة PDF</span>
           </button>
           {onOpenGeneral && (
             <button
               type="button"
               onClick={onOpenGeneral}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap"
+              className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-50 whitespace-nowrap"
             >
-              <Grid2x2 className="h-4 w-4" />
+              <Grid2x2 className="h-3.5 w-3.5" />
               <span>الجدول العام للمعلمين</span>
             </button>
           )}
           <button
             type="button"
             onClick={() => handleSave(true)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-700 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 text-xs font-medium text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-3.5 w-3.5" />
             <span>نشر الجدول</span>
           </button>
         </div>
@@ -223,7 +223,7 @@ export function ScheduleResultView({
           <button
             type="button"
             onClick={() => setMode('class')}
-            className={`min-h-[40px] rounded-lg px-4 py-1.5 text-sm font-medium transition-colors whitespace-nowrap ${
+            className={`h-8 rounded-lg px-3 text-xs font-medium transition-colors whitespace-nowrap ${
               mode === 'class'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -234,7 +234,7 @@ export function ScheduleResultView({
           <button
             type="button"
             onClick={() => setMode('teacher')}
-            className={`min-h-[40px] rounded-lg px-4 py-1.5 text-sm font-medium transition-colors whitespace-nowrap ${
+            className={`h-8 rounded-lg px-3 text-xs font-medium transition-colors whitespace-nowrap ${
               mode === 'teacher'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -250,7 +250,7 @@ export function ScheduleResultView({
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(e.target.value)}
               aria-label="اختر الفصل"
-              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none"
+              className="h-9 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none"
             >
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -259,12 +259,12 @@ export function ScheduleResultView({
               ))}
             </select>
           ) : (
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <select
                 value={selectedTeacherId}
                 onChange={(e) => setSelectedTeacherId(e.target.value)}
                 aria-label="اختر المعلم"
-                className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none"
+                className="h-9 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 text-xs font-medium text-slate-900 focus:border-teal-700 focus:bg-white focus:outline-none"
               >
                 {teachers.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -278,9 +278,9 @@ export function ScheduleResultView({
                   onClick={() =>
                     setPdfModal({ mode: 'teacher', teacher: selectedTeacher })
                   }
-                  className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
+                  className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50 whitespace-nowrap"
                 >
-                  <FileDown className="h-4 w-4" />
+                  <FileDown className="h-3.5 w-3.5" />
                   <span>تصدير جدول المعلم PDF</span>
                 </button>
               )}

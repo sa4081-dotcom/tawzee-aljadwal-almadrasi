@@ -10,8 +10,10 @@ import {
   LayoutDashboard,
   Settings,
   Sparkles,
+  WifiOff,
 } from 'lucide-react';
 import { SchoolProvider, useSchool } from './context/SchoolContext';
+import { AuthView } from './components/AuthView';
 import { ClassesView } from './components/ClassesView';
 import { FlutterCodeView } from './components/FlutterCodeView';
 import { GeneralTeachersScheduleView } from './components/GeneralTeachersScheduleView';
@@ -47,11 +49,11 @@ class AppErrorBoundary extends Component<
           dir="rtl"
           className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-slate-900"
         >
-          <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
-            <h1 className="text-lg font-bold text-slate-900">
-              توزيع الجدول المدرسي
+          <div className="max-w-md rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+            <h1 className="font-display text-lg font-bold text-slate-900">
+              الجدول المدرسي
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-xs text-slate-600">
               حدث عارض تقني غير متوقع في المتصفح. يمكنك إعادة تحميل الصفحة للاستمرار.
             </p>
             {this.state.message && (
@@ -62,7 +64,7 @@ class AppErrorBoundary extends Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-4 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+              className="mt-4 inline-flex h-8 items-center rounded-xl bg-teal-700 px-4 text-xs font-semibold text-white hover:bg-teal-800"
             >
               إعادة تحميل الصفحة
             </button>
@@ -79,7 +81,40 @@ function AppShell() {
   const [selectedTeacherId, setSelectedTeacherId] = useState<string | null>(
     null
   );
-  const { generateSchedule, isInMemoryMode } = useSchool();
+  const {
+    authUser,
+    authLoading,
+    isPasswordRecovery,
+    clearPasswordRecovery,
+    generateSchedule,
+    isInMemoryMode,
+    isOnline,
+  } = useSchool();
+
+  if (authLoading) {
+    return (
+      <div
+        dir="rtl"
+        className="flex min-h-screen items-center justify-center bg-slate-50 p-6"
+      >
+        <div className="rounded-3xl border border-slate-200 bg-white px-6 py-5 text-center shadow-xs">
+          <div className="font-display text-xl font-bold text-slate-900">
+            الجدول المدرسي
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500">جارٍ التحقق من الجلسة...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authUser || isPasswordRecovery) {
+    return (
+      <AuthView
+        isPasswordRecovery={isPasswordRecovery}
+        onPasswordRecovered={clearPasswordRecovery}
+      />
+    );
+  }
 
   const handleNavigate = (tab: AppTab) => {
     setSelectedTeacherId(null);
@@ -112,16 +147,16 @@ function AppShell() {
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-20 lg:pb-0">
       {/* الشريط العلوي المتجاوب */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16">
+        <div className="mx-auto flex h-13 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-14">
           <button
             type="button"
             onClick={() => handleNavigate('home')}
-            className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
           >
-            توزيع الجدول المدرسي
+            الجدول المدرسي
           </button>
 
-          <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-slate-600">
+          <nav className="hidden lg:flex items-center gap-5 text-xs font-medium text-slate-600">
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -144,7 +179,7 @@ function AppShell() {
           <button
             type="button"
             onClick={handleAutoDistribute}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl bg-teal-700 px-3 text-xs font-semibold text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>وزع الجدول تلقائياً</span>
@@ -153,16 +188,27 @@ function AppShell() {
       </header>
 
       {/* المحتوى الرئيسي */}
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
+      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:py-6">
+        {!isOnline && (
+          <div
+            role="status"
+            className="mb-3 flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-950"
+          >
+            <WifiOff className="h-4 w-4 shrink-0 text-amber-700" />
+            <span>أنت غير متصل، سيتم المزامنة عند عودة الإنترنت</span>
+          </div>
+        )}
+
         {isInMemoryMode && (
           <div
             role="status"
-            className="mb-4 flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs sm:text-sm font-medium text-amber-900"
+            className="mb-3 flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900"
           >
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
             <span>أنت في وضع خفي، البيانات لن تحفظ بعد إغلاق الصفحة</span>
           </div>
         )}
+
         {activeTab === 'home' && (
           <HomeView
             onNavigate={handleNavigate}
@@ -198,7 +244,7 @@ function AppShell() {
 
       {/* شريط التنقل السفلي للجوال */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md lg:hidden">
-        <div className="grid h-16 grid-cols-8 items-center">
+        <div className="grid h-15 grid-cols-8 items-center">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -207,11 +253,11 @@ function AppShell() {
                 key={item.id}
                 type="button"
                 onClick={() => handleNavigate(item.id)}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+                className={`flex min-h-[40px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
                   active ? 'text-teal-700 font-bold' : 'text-slate-500'
                 }`}
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="h-4 w-4" />
                 <span className="truncate max-w-full px-0.5">{item.label}</span>
               </button>
             );

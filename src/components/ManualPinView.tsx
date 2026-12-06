@@ -217,9 +217,9 @@ export function ManualPinView({ onBack }: ManualPinViewProps) {
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex h-8 items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
         >
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-3.5 w-3.5" />
           <span>العودة</span>
         </button>
       )}
@@ -257,9 +257,9 @@ export function ManualPinView({ onBack }: ManualPinViewProps) {
               <button
                 type="button"
                 onClick={() => setConfirmClearAll(true)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 whitespace-nowrap"
+                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100 whitespace-nowrap"
               >
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="h-3.5 w-3.5" />
                 <span>إلغاء كل التثبيتات ({pinnedSlots.length})</span>
               </button>
             )}
@@ -492,7 +492,7 @@ export function ManualPinView({ onBack }: ManualPinViewProps) {
                   <button
                     type="button"
                     onClick={() => setSlotModal(null)}
-                    className="min-h-[40px] rounded-xl px-4 py-2 text-sm text-slate-600 hover:bg-slate-100"
+                    className="h-8 rounded-xl px-3 text-xs text-slate-600 hover:bg-slate-100"
                   >
                     إغلاق
                   </button>
@@ -504,9 +504,9 @@ export function ManualPinView({ onBack }: ManualPinViewProps) {
                         slotModal.periodIndex
                       )
                     }
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-teal-700 px-3 text-xs font-medium text-white hover:bg-teal-800"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-3.5 w-3.5" />
                     <span>تثبيت فصل آخر هنا</span>
                   </button>
                 </div>
@@ -624,9 +624,9 @@ export function ManualPinView({ onBack }: ManualPinViewProps) {
                         );
                         setSlotModal(null);
                       }}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-red-600 hover:bg-red-50"
                     >
-                      <LockOpen className="h-4 w-4" />
+                      <LockOpen className="h-3.5 w-3.5" />
                       <span>إلغاء التثبيت</span>
                     </button>
                   ) : (
@@ -637,16 +637,16 @@ export function ManualPinView({ onBack }: ManualPinViewProps) {
                     <button
                       type="button"
                       onClick={() => setSlotModal(null)}
-                      className="min-h-[40px] rounded-xl px-4 py-2 text-sm text-slate-600 hover:bg-slate-100"
+                      className="h-8 rounded-xl px-3 text-xs text-slate-600 hover:bg-slate-100"
                     >
                       إلغاء
                     </button>
                     <button
                       type="button"
                       onClick={handleSavePin}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-teal-700 px-5 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 text-xs font-medium text-white hover:bg-teal-800"
                     >
-                      <Lock className="h-4 w-4" />
+                      <Lock className="h-3.5 w-3.5" />
                       <span>تثبيت</span>
                     </button>
                   </div>
@@ -671,11 +671,11 @@ export function ManualPinView({ onBack }: ManualPinViewProps) {
             <p className="mt-2 text-sm text-slate-600">
               هل تريد إلغاء جميع الحصص المثبتة يدوياً؟ لن تتأثر بيانات الفصول أو المواد أو المعلمين.
             </p>
-            <div className="mt-5 flex items-center justify-end gap-3">
+            <div className="mt-5 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmClearAll(false)}
-                className="min-h-[42px] rounded-xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                className="h-8 rounded-xl px-3 text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
                 تراجع
               </button>
@@ -685,7 +685,7 @@ export function ManualPinView({ onBack }: ManualPinViewProps) {
                   clearAllPins();
                   setConfirmClearAll(false);
                 }}
-                className="min-h-[42px] rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                className="h-8 rounded-xl bg-red-600 px-3.5 text-xs font-medium text-white hover:bg-red-700"
               >
                 نعم، إلغاء الكل
               </button>

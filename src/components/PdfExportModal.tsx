@@ -6,13 +6,6 @@ import {
   generateGeneralTeachersPdfBlob,
   generateSchoolPdfBlob,
   generateTeacherPdfBlob,
-  getSavedActivitySlots,
-  getSavedEducationDept,
-  getSavedPrincipalName,
-  getSavedSchoolName,
-  setSavedEducationDept,
-  setSavedPrincipalName,
-  setSavedSchoolName,
 } from '../services/pdfExport';
 
 interface PdfExportModalProps {
@@ -30,10 +23,20 @@ export function PdfExportModal({
   onHeaderUpdated,
   onClose,
 }: PdfExportModalProps) {
-  const { classes, subjects, teachers, currentEntries } = useSchool();
-  const [schoolName, setSchoolName] = useState(getSavedSchoolName);
-  const [educationDept, setEducationDept] = useState(getSavedEducationDept);
-  const [principalName, setPrincipalName] = useState(getSavedPrincipalName);
+  const {
+    classes,
+    subjects,
+    teachers,
+    currentEntries,
+    schoolName: ctxSchoolName,
+    educationDept: ctxEducationDept,
+    principalName: ctxPrincipalName,
+    activitySlots: ctxActivitySlots,
+    saveSchoolHeader,
+  } = useSchool();
+  const [schoolName, setSchoolName] = useState(ctxSchoolName);
+  const [educationDept, setEducationDept] = useState(ctxEducationDept);
+  const [principalName, setPrincipalName] = useState(ctxPrincipalName);
   const [exportAll, setExportAll] = useState(true);
   const [selectedClassId, setSelectedClassId] = useState(
     classes[0]?.id ?? ''
@@ -46,11 +49,15 @@ export function PdfExportModal({
   const handleGenerate = async () => {
     setIsGenerating(true);
     setFeedback(null);
-    setSavedSchoolName(schoolName);
     if (mode === 'general') {
-      setSavedEducationDept(educationDept);
-      setSavedPrincipalName(principalName);
+      saveSchoolHeader({
+        schoolName,
+        educationDept,
+        principalName,
+      });
       onHeaderUpdated?.();
+    } else {
+      saveSchoolHeader({ schoolName });
     }
 
     try {
@@ -63,7 +70,7 @@ export function PdfExportModal({
           subjects,
           teachers,
           entries: currentEntries,
-          activitySlots: activitySlotsOverride ?? getSavedActivitySlots(),
+          activitySlots: activitySlotsOverride ?? ctxActivitySlots,
         });
         setGeneratedBlob(blob);
         setGeneratedFileName('الجدول_العام_للمعلمين.pdf');
@@ -271,11 +278,11 @@ export function PdfExportModal({
           )}
 
           {!generatedBlob ? (
-            <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+            <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] rounded-xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                className="h-8 rounded-xl px-3 text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
                 إلغاء
               </button>
@@ -283,31 +290,31 @@ export function PdfExportModal({
                 type="button"
                 disabled={isGenerating}
                 onClick={handleGenerate}
-                className="min-h-[44px] rounded-xl bg-teal-700 px-5 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+                className="h-8 rounded-xl bg-teal-700 px-3.5 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-60"
               >
                 {isGenerating ? 'جارٍ تجهيز الملف...' : 'إنشاء PDF - ورقة واحدة'}
               </button>
             </div>
           ) : (
             <div className="space-y-3 border-t border-slate-100 pt-4">
-              <div className="rounded-xl bg-teal-50 px-4 py-3 text-xs font-medium text-teal-900">
+              <div className="rounded-xl bg-teal-50 px-4 py-2.5 text-xs font-medium text-teal-900">
                 الملف جاهز: {generatedFileName}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={handleSaveToDevice}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className="h-3.5 w-3.5" />
                   <span>حفظ في الجهاز</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 text-xs font-medium text-white hover:bg-teal-800"
                 >
-                  <Share2 className="h-4 w-4" />
+                  <Share2 className="h-3.5 w-3.5" />
                   <span>مشاركة</span>
                 </button>
               </div>

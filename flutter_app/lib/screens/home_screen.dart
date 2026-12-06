@@ -114,7 +114,7 @@ class _DashboardTab extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('توزيع الجدول المدرسي'),
+        title: const Text('الجدول المدرسي'),
         actions: [
           IconButton(
             tooltip: 'الإعدادات والنسخ الاحتياطي',
@@ -171,7 +171,7 @@ class _DashboardTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'مرحباً بك في توزيع الجدول المدرسي',
+                      'مرحباً بك في الجدول المدرسي',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,

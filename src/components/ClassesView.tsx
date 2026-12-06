@@ -118,9 +118,9 @@ export function ClassesView() {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
+          className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-teal-700 px-3 text-xs font-medium text-white transition-colors hover:bg-teal-800 whitespace-nowrap"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" />
           <span>إضافة فصل</span>
         </button>
       </div>
@@ -147,9 +147,9 @@ export function ClassesView() {
           <button
             type="button"
             onClick={openAdd}
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
+            className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 text-xs font-medium text-white hover:bg-teal-800"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             <span>إضافة أول فصل</span>
           </button>
         </div>
@@ -182,17 +182,17 @@ export function ClassesView() {
                       type="button"
                       onClick={() => openEdit(cls)}
                       aria-label={`تعديل ${cls.name}`}
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(cls)}
                       aria-label={`حذف ${cls.name}`}
-                      className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-50"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-50"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
@@ -306,17 +306,17 @@ export function ClassesView() {
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-4">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="min-h-[44px] rounded-xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                  className="h-8 rounded-xl px-3 text-xs font-medium text-slate-600 hover:bg-slate-100"
                 >
                   إلغاء
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] rounded-xl bg-teal-700 px-5 py-2 text-sm font-medium text-white hover:bg-teal-800"
+                  className="h-8 rounded-xl bg-teal-700 px-3.5 text-xs font-medium text-white hover:bg-teal-800"
                 >
                   {editingClass ? 'حفظ التعديل' : 'إضافة الفصل'}
                 </button>
@@ -337,11 +337,11 @@ export function ClassesView() {
             <p className="mt-2 text-sm text-slate-600">
               هل تريد حذف الفصل «{deleteTarget.name}» وإزالة ارتباطاته من المواد والمعلمين؟
             </p>
-            <div className="mt-5 flex items-center justify-end gap-3">
+            <div className="mt-5 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="min-h-[44px] rounded-xl px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                className="h-8 rounded-xl px-3 text-xs font-medium text-slate-600 hover:bg-slate-100"
               >
                 إلغاء
               </button>
@@ -351,7 +351,7 @@ export function ClassesView() {
                   deleteClass(deleteTarget.id);
                   setDeleteTarget(null);
                 }}
-                className="min-h-[44px] rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+                className="h-8 rounded-xl bg-red-600 px-3.5 text-xs font-medium text-white hover:bg-red-700"
               >
                 حذف
               </button>
